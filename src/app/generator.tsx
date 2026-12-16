@@ -24,7 +24,6 @@ export default function Generator() {
   const [focus, setFocus] = useState<Region | undefined>();
   const [seed, setSeed] = useState(0);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const program = useMemo(() => generateProgram({ goal, days, place, experience: exp, minutes, focus, seed }), [goal, days, place, exp, minutes, focus, seed]);
 
   const save = () => {

@@ -48,6 +48,7 @@ export async function applyReminders(r: ReminderSettings) {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('reminders', {
       name: tx('Hatırlatıcılar', 'Reminders'),
+      // eslint-disable-next-line import/namespace -- re-exported via export *
       importance: Notifications.AndroidImportance.DEFAULT,
     });
   }

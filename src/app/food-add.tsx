@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BarcodeScanner } from '../components/BarcodeScanner';
 import { IconSearch, IconStar } from '../components/icons';
 import { TopBar } from '../components/TopBar';
-import { Body, Button, Card, Chip, Field, Label, Row, Segmented, tap } from '../components/ui';
+import { Body, Button, Chip, Field, Label, Row, Segmented, tap } from '../components/ui';
 import { FOOD_CATEGORIES, macrosFor, type Food, type FoodCategory } from '../data/foods';
 import { categoryName, foodName, servingLabel } from '../data/foods.en';
 import { MEALS, mealForNow } from '../data/meals';

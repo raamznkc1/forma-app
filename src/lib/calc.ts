@@ -1,4 +1,4 @@
-﻿import { tx } from '../i18n';
+import { tx } from '../i18n';
 
 export type Sex = 'male' | 'female';
 export type Goal = 'cut' | 'bulk' | 'recomp' | 'strength' | 'endurance' | 'health';

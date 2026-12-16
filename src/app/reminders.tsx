@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, Switch, Text, View } from 'react-native';
 import { TopBar } from '../components/TopBar';
 import { Body, Button, Card, Label, Row, Screen, Stepper, tap } from '../components/ui';
@@ -25,7 +25,6 @@ export default function Reminders() {
   const [r, setR] = useState<ReminderSettings>(saved);
   const [status, setStatus] = useState<string | null>(null);
 
-  useEffect(() => setR(saved), [saved]);
 
   const up = <K extends keyof ReminderSettings>(k: K, v: Partial<ReminderSettings[K]>) => setR((o) => ({ ...o, [k]: { ...o[k], ...v } }));
 

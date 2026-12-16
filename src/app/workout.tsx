@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ExerciseBrowser } from '../components/ExerciseBrowser';
-import { IconCheck, IconClose, IconPlus, IconTimer } from '../components/icons';
+import { IconCheck, IconClose, IconTimer } from '../components/icons';
 import { Body, Button, Card, Label, Row, tap } from '../components/ui';
 import { exerciseById } from '../data/exercises';
 import { loc } from '../data/exercises.en';
