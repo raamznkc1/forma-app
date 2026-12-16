@@ -121,3 +121,13 @@ out(
   render(1024, { bg: null, shapes: logoShapes(0.42).map((s) => ({ ...s, color: [255, 255, 255] })), ss: 2 }),
 );
 out('favicon.png', render(64, { bg: BG, shapes: logoShapes(0.64), radius: 0.22, ss: 4 }));
+
+// PWA ikonları (web'den ana ekrana ekleme)
+const outPublic = (name, data) => {
+  fs.mkdirSync(path.join(__dirname, '..', 'public'), { recursive: true });
+  fs.writeFileSync(path.join(__dirname, '..', 'public', name), data);
+  console.log('wrote public/' + name, data.length, 'bytes');
+};
+outPublic('icon-192.png', render(192, { bg: BG, shapes: logoShapes(0.56), ss: 3 }));
+outPublic('icon-512.png', render(512, { bg: BG, shapes: logoShapes(0.56), ss: 2 }));
+outPublic('apple-touch-icon.png', render(180, { bg: BG, shapes: logoShapes(0.56), ss: 3 }));

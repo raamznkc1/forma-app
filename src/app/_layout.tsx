@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, useColorScheme, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { applyLang } from '../i18n';
+import { setupPwa } from '../lib/pwa';
 import { useStore } from '../store/useStore';
 import { applyTheme, colors } from '../theme';
 
@@ -40,6 +41,7 @@ export default function RootLayout() {
   // Tema & dil render sırasında senkron uygulanır, böylece ilk karede doğru renkler kullanılır
   applyTheme(mode);
   applyLang(settings.lang);
+  setupPwa();
 
   if (!fontsLoaded || !hydrated) {
     return (
