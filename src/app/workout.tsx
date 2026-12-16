@@ -13,7 +13,8 @@ import { tx, fmtNum } from '../i18n';
 import { oneRepMax, round } from '../lib/calc';
 import { cancelScheduled, scheduleRestDone } from '../lib/reminders';
 import { workoutVolume } from '../lib/hooks';
-import { useStore, type WorkoutEntry, type WorkoutLog } from '../store/useStore';
+import { todayKey, useStore, type WorkoutEntry, type WorkoutLog } from '../store/useStore';
+import { readinessScore } from '../components/Readiness';
 import { colors, fonts } from '../theme';
 
 const fmt = (s: number) => {
@@ -68,6 +69,15 @@ export default function Workout() {
   const workouts = useStore((s) => s.workouts);
   const programs = useStore((s) => s.programs);
   const update = useStore((s) => s.updateActiveWorkout);
+  const [lightened, setLightened] = useState(false);
+  const todayCheckin = useStore((s) => s.checkins[todayKey()]);
+  const trainedYesterday = useStore((s) => {
+    const y = new Date();
+    y.setDate(y.getDate() - 1);
+    return s.workouts.some((w) => todayKey(new Date(w.date)) === todayKey(y));
+  });
+  const readiness = todayCheckin ? readinessScore(todayCheckin, trainedYesterday) : null;
+  const lowReadiness = readiness != null && readiness < 50;
   const finish = useStore((s) => s.finishWorkout);
   const rateWorkout = useStore((s) => s.rateWorkout);
   const cancel = useStore((s) => s.cancelWorkout);
@@ -298,6 +308,45 @@ export default function Workout() {
           <Card tone="outline" style={{ alignItems: 'center', paddingVertical: 32, borderStyle: 'dashed' }}>
             <Body color={colors.muted}>{tx('Hareket ekleyerek başla', 'Add an exercise to begin')}</Body>
           </Card>
+        ) : null}
+
+        {entries.some((e) => e.sets.some((s) => !s.done && s.weight > 0)) ? (
+          <Pressable
+            onPress={() => {
+              tap();
+              // Yapılmamış setlerin ağırlığını %10 azalt, 2,5 kg'a yuvarla
+              update(
+                entries.map((e) => ({
+                  ...e,
+                  sets: e.sets.map((s) => (s.done || !s.weight ? s : { ...s, weight: Math.max(0, Math.round((s.weight * 0.9) / 2.5) * 2.5) })),
+                })),
+              );
+              setLightened(true);
+            }}
+            disabled={lightened}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 10,
+              padding: 12,
+              borderRadius: 16,
+              marginBottom: 16,
+              backgroundColor: lowReadiness && !lightened ? colors.amber : colors.surface,
+              opacity: lightened ? 0.6 : 1,
+            }}
+          >
+            <Text style={{ fontSize: 18 }}>{lightened ? '✓' : '🪶'}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontFamily: fonts.bodyBold, color: lowReadiness && !lightened ? colors.limeInk : colors.text, fontSize: 14 }}>
+                {lightened ? tx('Hafif gün uygulandı (−%10)', 'Light day applied (−10%)') : tx('Hafif gün: yükleri %10 azalt', 'Light day: drop loads by 10%')}
+              </Text>
+              {lowReadiness && !lightened ? (
+                <Text style={{ fontFamily: fonts.body, color: colors.limeInk, fontSize: 12, marginTop: 2 }}>
+                  {tx(`Hazırlık puanın bugün ${readiness}. Hafif çalışmak toparlanmana yardım eder.`, `Your readiness is ${readiness} today. Going lighter helps you recover.`)}
+                </Text>
+              ) : null}
+            </View>
+          </Pressable>
         ) : null}
 
         {entries.map((e, ei) => {
