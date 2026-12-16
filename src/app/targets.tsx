@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Switch, Text, View } from 'react-native';
 import { TopBar } from '../components/TopBar';
 import { Body, Button, Card, Field, Label, Row, Screen, SectionTitle } from '../components/ui';
 import { tx } from '../i18n';
 import { macroTargets, type TargetOverrides } from '../lib/calc';
-import { useTargets } from '../lib/hooks';
+import { cycleFactor, useTargets } from '../lib/hooks';
 import { useStore } from '../store/useStore';
 import { colors, fonts } from '../theme';
 
@@ -17,6 +17,11 @@ export default function Targets() {
   const profile = useStore((s) => s.profile);
   const setProfile = useStore((s) => s.setProfile);
   const t = useTargets();
+  const cycling = useStore((s) => s.settings.calorieCycling);
+  const trainingDays = useStore((s) => s.settings.trainingDays);
+  const setSettings = useStore((s) => s.setSettings);
+  const trainF = cycleFactor(trainingDays, trainingDays?.[0] ?? 0).factor;
+  const restF = cycleFactor(trainingDays, [0, 1, 2, 3, 4, 5, 6].find((d) => !trainingDays?.includes(d)) ?? 0).factor;
   const auto = macroTargets(t.tdee, profile.weightKg, profile.goal);
   const o = profile.overrides ?? {};
 
@@ -103,6 +108,29 @@ export default function Targets() {
             {tx('Protein ve yağ kaloriyi aşıyor ya da kalori çok düşük. Değerleri kontrol et.', 'Protein and fat exceed calories, or calories are too low. Check the values.')}
           </Body>
         ) : null}
+      </Card>
+
+      <Card style={{ marginTop: 16 }}>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <View style={{ flex: 1, paddingRight: 12 }}>
+            <Text style={{ fontFamily: fonts.bodyBold, color: colors.text }}>{tx('Kalori döngüsü', 'Calorie cycling')}</Text>
+            <Body color={colors.muted} style={{ fontSize: 12, marginTop: 2 }}>
+              {trainingDays?.length
+                ? tx(
+                    `Antrenman günleri ${Math.round(trainF * t.baseMacros.kcal)} kcal, dinlenme günleri ${Math.round(restF * t.baseMacros.kcal)} kcal. Haftalık toplam aynı.`,
+                    `Training days ${Math.round(trainF * t.baseMacros.kcal)} kcal, rest days ${Math.round(restF * t.baseMacros.kcal)} kcal. Same weekly total.`,
+                  )
+                : tx('Önce Bugün ekranındaki haftalık şeritten antrenman günlerini seç.', 'First pick your training days on the Today week strip.')}
+            </Body>
+          </View>
+          <Switch
+            value={!!cycling}
+            disabled={!trainingDays?.length}
+            onValueChange={(v) => setSettings({ calorieCycling: v })}
+            trackColor={{ true: colors.lime, false: colors.surface3 }}
+            thumbColor={colors.text}
+          />
+        </Row>
       </Card>
 
       <Button title={saved ? tx('Kaydedildi ✓', 'Saved ✓') : tx('Kaydet', 'Save')} style={{ marginTop: 20 }} onPress={save} disabled={invalid} />

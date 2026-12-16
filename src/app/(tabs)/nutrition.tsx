@@ -8,15 +8,18 @@ import { foodName } from '../../data/foods.en';
 import { fmtDate, tx } from '../../i18n';
 import { useDayTotals, useFoodById, useTargets } from '../../lib/hooks';
 import { MEALS } from '../../data/meals';
-import { todayKey, useStore } from '../../store/useStore';
+import { todayKey, useStore, type FoodEntry } from '../../store/useStore';
 import { colors, fonts } from '../../theme';
 
 
 
+/** Sabit boş dizi: seçici her çağrıda yeni referans döndürmesin */
+const NO_ENTRIES: FoodEntry[] = [];
+
 export default function Nutrition() {
   const [date, setDate] = useState(new Date());
   const key = todayKey(date);
-  const entries = useStore((s) => s.foodLog[key] ?? []);
+  const entries = useStore((s) => s.foodLog[key] ?? NO_ENTRIES);
   const removeFood = useStore((s) => s.removeFood);
   const water = useStore((s) => s.water[key] ?? 0);
   const targets = useTargets();
@@ -40,7 +43,7 @@ export default function Nutrition() {
     d.setDate(d.getDate() - 1);
     return todayKey(d);
   })();
-  const prevEntries = useStore((s) => s.foodLog[prevKey] ?? []);
+  const prevEntries = useStore((s) => s.foodLog[prevKey] ?? NO_ENTRIES);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
 
   const copyPrev = () => {
@@ -78,7 +81,7 @@ export default function Nutrition() {
             <Text style={{ fontFamily: fonts.display, fontSize: 26, color: colors.text }}>{Math.round(totals.kcal)}</Text>
           </View>
           <View style={{ alignItems: 'center' }}>
-            <Label>{tx('Hedef', 'Goal')}</Label>
+            <Label>{targets.cycle.kind === 'train' ? tx('Hedef ▲', 'Goal ▲') : targets.cycle.kind === 'rest' ? tx('Hedef ▼', 'Goal ▼') : tx('Hedef', 'Goal')}</Label>
             <Text style={{ fontFamily: fonts.display, fontSize: 26, color: colors.muted }}>{targets.macros.kcal}</Text>
           </View>
           <Pressable

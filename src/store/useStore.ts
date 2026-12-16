@@ -164,6 +164,8 @@ export interface Settings {
   stepGoal?: number;
   /** Bugün ekranında gizlenen kartlar */
   hiddenCards?: TodayCard[];
+  /** Antrenman günlerinde fazla, dinlenme günlerinde az kalori */
+  calorieCycling?: boolean;
   theme: 'system' | 'dark' | 'light';
   /** Vurgu rengi (ACCENTS anahtarı) */
   accent?: string;
