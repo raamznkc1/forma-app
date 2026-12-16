@@ -9,36 +9,50 @@
 ## Özellikler
 
 ### 🏋️ Antrenman
-- **60+ hareket kütüphanesi.** Bölgeye göre (göğüs, sırt, omuz, kol, bacak, kalça, karın, kardiyo, tüm vücut) ve **evde / salonda** filtresi
-- Her hareket için adım adım anlatım, çalışan kaslar, ekipman, önerilen set × tekrar ve ipucu
-- **Program oluşturucu:** günleri, hareketleri, set, tekrar ve dinlenme sürelerini sen belirle
+- **85+ hareket kütüphanesi.** Bölgeye göre (göğüs, sırt, omuz, kol, bacak, kalça, karın, kardiyo, tüm vücut) ve **evde / salonda** filtresi
+- Her hareket için adım adım anlatım, çalışan kaslar, ekipman, önerilen set × tekrar, ipucu ve **benzer hareketler** (ev ↔ salon alternatifi)
+- **Bana program yap:** hedef, gün sayısı, süre, yer, seviye ve odak bölgeye göre otomatik program
+- **Program editörü:** günleri, hareketleri, set, tekrar ve dinlenme sürelerini sen belirle
 - Hazır şablonlar: Tüm Vücut, Üst/Alt, İt/Çek/Bacak, Evde Tüm Vücut, Evde Başlangıç, Kalça & Bacak
-- **Canlı antrenman kaydı:** önceki seans değerleri, otomatik dinlenme sayacı, set ekleme/çıkarma
-- Kişisel rekor (tahmini 1RM) tespiti, antrenman geçmişi ve hacim takibi
+- **Program paylaşma:** bağlantıyla arkadaşına gönder, tek dokunuşla içe aktarsın
+- **Canlı antrenman kaydı:** önceki seans değerleri, otomatik dinlenme sayacı, hareket değiştirme, hareket notları
+- **Isınma setleri** ve **aşamalı yüklenme önerisi** (hedef tekrarlar tamamsa ağırlığı artır)
+- Kişisel rekor (tahmini 1RM) tespiti, antrenman geçmişi, hacim takibi ve **6 aylık antrenman takvimi**
+- **Haftalık kas haritası:** önden/arkadan vücut üzerinde hangi kası ne kadar çalıştırdığın
+- **Interval zamanlayıcı:** Tabata, EMOM, HIIT ve devre antrenmanları
+- Hesaplayıcılar: 1RM + yüzde tablosu, plaka hesabı, nabız bölgeleri, tempo
 
 ### 📏 Vücut
 - Kilo, boyun, göğüs, bel, kalça, kol, bacak, baldır ölçümleri
 - **ABD Donanması yöntemiyle yağ oranı** (ya da tartı/kaliper değeri)
 - BMI, BMR, TDEE, yağsız kütle, ideal kilo aralığı, bel/boy oranı
 - Hedefe göre ideal yağ oranı aralığı ve görsel skala
+- **Hedef kilo ilerlemesi** ve son 4 haftanın eğilimine göre **tahmini varış tarihi**
+- **İlerleme fotoğrafları:** ön / yan / arka, önce–sonra karşılaştırması
 - Ölçüm grafikleri ve geçmiş
 
 ### 🥗 Beslenme
-- Türk mutfağını da içeren besin veritabanı (FatSecret tarzı)
+- 125+ besinlik veritabanı, Türk mutfağı dahil (FatSecret tarzı)
+- **Open Food Facts ile çevrimiçi arama** ve **barkod okutma** (iOS/Android)
 - Öğün bazlı kayıt (kahvaltı, öğle, akşam, ara öğün)
 - Kalori ve **protein / karbonhidrat / yağ** hedefleri, halka grafikleri
-- Favoriler, son eklenenler ve **kendi besinini ekleme**
-- Su takibi
+- Favoriler, son eklenenler, **kayıtlı öğünler** ve **önceki günü kopyalama**
+- Kendi besinini ekleme, su takibi
+- **Aralıklı oruç zamanlayıcısı:** 12:12'den OMAD'a planlar, vücut evreleri ve geçmiş
 
-### 🎯 Kişisel hedefler
+### 🎯 Koçluk
 - Hedefe göre (yağ yakma, kas kazanma, sıkılaşma, güç, kondisyon, sağlık) günlük kalori ve makro hesabı
 - **Haftada kaç gün spor yapmalısın?** Hedefine ve deneyimine göre öneri
-- Haftalık seri, günün ipucu
+- **Günlük check-in:** uyku, enerji, kas ağrısı ve ruh haline göre **hazır olma puanı** ve antrenman tavsiyesi
+- **7 / 30 günlük rapor:** FORMA puanı, kalori grafiği, enerji dengesi, ortalama makrolar
+- 17 başarı rozeti, haftalık seri, günün ipucu
+- **Hatırlatıcılar** (iOS/Android): antrenman günleri, su, haftalık ölçüm
 
 ### ⚙️ Diğer
 - **Türkçe / İngilizce**
 - **Koyu / açık tema** (ya da sistem teması)
-- Veriler cihazda saklanır, JSON olarak dışa aktarılabilir
+- Web sürümü **ana ekrana uygulama olarak eklenebilir** (PWA)
+- Veriler yalnızca cihazda saklanır; **yedek alma ve geri yükleme** (JSON)
 
 ---
 
@@ -57,6 +71,7 @@ npm run web       # tarayıcıda aç
 npm run android   # Android emülatör / Expo Go
 npm run ios       # iOS simülatör / Expo Go (macOS)
 npm run typecheck
+npm run lint
 ```
 
 Telefonda denemek için: [Expo Go](https://expo.dev/go) uygulamasını indir, `npx expo start` çalıştır ve QR kodu okut.
