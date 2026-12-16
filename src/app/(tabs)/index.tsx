@@ -196,11 +196,15 @@ export default function Today() {
           </View>
         </Card>
       ) : (
-        <Card tone="outline" onPress={() => router.push('/program/new')} style={{ borderStyle: 'dashed', alignItems: 'center', paddingVertical: 28 }}>
+        <Card tone="outline" style={{ borderStyle: 'dashed', alignItems: 'center', paddingVertical: 24 }}>
           <Text style={{ fontFamily: fonts.displayAlt, color: colors.text, fontSize: 18 }}>{tx('İlk programını oluştur', 'Create your first program')}</Text>
           <Body color={colors.muted} style={{ marginTop: 4, textAlign: 'center' }}>
-            {tx('Hazır şablonlardan seç ya da sıfırdan kur', 'Pick a template or build from scratch')}
+            {tx('Hedefine göre otomatik hazırlayalım ya da kendin kur', "We'll build one for your goal, or make your own")}
           </Body>
+          <Row gap={8} style={{ marginTop: 14, alignSelf: 'stretch' }}>
+            <Button style={{ flex: 1 }} small title={tx('Bana program yap', 'Build for me')} onPress={() => router.push('/generator')} />
+            <Button style={{ flex: 1 }} small variant="ghost" title={tx('Kendim kurayım', 'Do it myself')} onPress={() => router.push('/program/new')} />
+          </Row>
         </Card>
       )}
 
