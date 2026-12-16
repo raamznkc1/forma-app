@@ -5,6 +5,7 @@ import { Body, Button, Card, Chip, Display, Field, Label, Row, Screen, SectionTi
 import { pick, tx } from '../../i18n';
 import { ACTIVITIES, EXPERIENCES, GOALS } from '../../lib/calc';
 import { useTargets, workoutVolume } from '../../lib/hooks';
+import { useAchievements } from '../../lib/useAchievements';
 import { useStore } from '../../store/useStore';
 import { colors, fonts } from '../../theme';
 
@@ -19,6 +20,7 @@ export default function ProfileTab() {
   const resetAll = useStore((s) => s.resetAll);
   const t = useTargets();
   const [edit, setEdit] = useState(false);
+  const ach = useAchievements();
 
   const totalVolume = workouts.reduce((a, w) => a + workoutVolume(w.entries), 0);
   const totalMinutes = workouts.reduce((a, w) => a + w.durationSec, 0) / 60;
@@ -129,6 +131,29 @@ export default function ProfileTab() {
           </Card>
         ))}
       </Row>
+
+      {/* Badges */}
+      <Card style={{ marginTop: 10 }} tone="lime" onPress={() => router.push('/achievements')}>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <View style={{ flex: 1 }}>
+            <Label color={colors.limeInk}>{tx('Rozetler', 'Badges')}</Label>
+            <Text style={{ fontFamily: fonts.display, fontSize: 28, color: colors.limeInk, marginTop: 2 }}>
+              {ach.unlocked}/{ach.list.length}
+            </Text>
+          </View>
+          <Row gap={4}>
+            {ach.list
+              .filter((a) => a.progress >= 1)
+              .slice(0, 5)
+              .map((a) => (
+                <View key={a.id} style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: colors.limeInk, alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ color: colors.lime, fontSize: 15 }}>{a.icon}</Text>
+                </View>
+              ))}
+            <Text style={{ fontFamily: fonts.display, fontSize: 22, color: colors.limeInk, marginLeft: 6 }}>→</Text>
+          </Row>
+        </Row>
+      </Card>
 
       {/* Goal */}
       <SectionTitle title={tx('Hedef', 'Goal')} />
