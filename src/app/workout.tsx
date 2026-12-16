@@ -83,6 +83,24 @@ export default function Workout() {
     return map;
   }, [workouts]);
 
+  /** Aşamalı yüklenme: geçen seansta hedef tekrarların hepsi yapıldıysa ağırlık artışı öner */
+  const overload = (exerciseId: string) => {
+    const prev = previous[exerciseId];
+    if (!prev?.length) return null;
+    const top = Math.max(...prev.map((s) => s.weight));
+    if (top <= 0) return null;
+    const day = programs.find((p) => p.id === active?.programId)?.days.find((d) => d.id === active?.dayId);
+    const target = day?.exercises.find((e) => e.exerciseId === exerciseId)?.reps;
+    const nums = (target ?? '').match(/\d+/g)?.map(Number) ?? [];
+    const goal = nums.length ? Math.max(...nums) : 10;
+    if (/\d\s*(s|sn|dk|min)\b/i.test(target ?? "") || goal > 30) return null;
+    const topSets = prev.filter((s) => s.weight === top);
+    if (!topSets.every((s) => s.reps >= goal)) return null;
+    const ex = exerciseById(exerciseId);
+    const step = ex && ['bacak', 'kalca'].includes(ex.region) && top >= 40 ? 5 : 2.5;
+    return top + step;
+  };
+
   /** Ağır ilk set için ısınma önerisi: %40×8, %60×5, %80×3 (2.5 kg'a yuvarlı) */
   const warmup = (e: WorkoutEntry) => {
     const top = Math.max(0, ...e.sets.map((s) => s.weight), ...(previous[e.exerciseId] ?? []).map((s) => s.weight));
@@ -249,6 +267,23 @@ export default function Workout() {
                   {tx('Geçen sefer', 'Last time')}: {lastNote[e.exerciseId]}
                 </Text>
               ) : null}
+              {(() => {
+                const next = overload(e.exerciseId);
+                if (!next || e.sets.some((s) => s.done || s.weight >= next)) return null;
+                return (
+                  <Pressable
+                    onPress={() => {
+                      tap();
+                      update(entries.map((x, i) => (i === ei ? { ...x, sets: x.sets.map((s) => ({ ...s, weight: next })) } : x)));
+                    }}
+                    style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.lime, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5, marginBottom: 8 }}
+                  >
+                    <Text style={{ fontFamily: fonts.bodyBold, color: colors.limeInk, fontSize: 12 }}>
+                      ↑ {tx(`Ağırlığı artır: ${next} kg`, `Go heavier: ${next} kg`)}
+                    </Text>
+                  </Pressable>
+                );
+              })()}
               {warmup(e) ? (
                 <Text style={{ fontFamily: fonts.bodyMed, color: colors.muted, fontSize: 12, marginBottom: 8 }}>
                   {tx('Isınma', 'Warm-up')}: {warmup(e)}
