@@ -99,6 +99,13 @@ export interface SavedMeal {
   items: { foodId: string; grams: number }[];
 }
 
+export interface Fast {
+  id: string;
+  start: number;
+  end?: number;
+  goalHours: number;
+}
+
 export type Meal = 'kahvalti' | 'ogle' | 'aksam' | 'ara';
 
 export interface FoodEntry {
@@ -131,6 +138,10 @@ interface State {
   water: Record<string, number>;
   photos: ProgressPhoto[];
   savedMeals: SavedMeal[];
+  fasts: Fast[];
+  startFast: (goalHours: number) => void;
+  endFast: () => void;
+  deleteFast: (id: string) => void;
   saveMeal: (name: string, items: SavedMeal['items']) => void;
   deleteSavedMeal: (id: string) => void;
   addFoods: (date: string, meal: Meal, items: { foodId: string; grams: number }[]) => void;
@@ -189,6 +200,7 @@ const initial = {
   water: {} as Record<string, number>,
   photos: [] as ProgressPhoto[],
   savedMeals: [] as SavedMeal[],
+  fasts: [] as Fast[],
 };
 
 export const useStore = create<State>()(
@@ -264,6 +276,10 @@ export const useStore = create<State>()(
             : [...s.favoriteFoods, foodId],
         })),
 
+      startFast: (goalHours) =>
+        set((s) => (s.fasts.some((f) => !f.end) ? {} : { fasts: [{ id: uid(), start: Date.now(), goalHours }, ...s.fasts] })),
+      endFast: () => set((s) => ({ fasts: s.fasts.map((f) => (f.end ? f : { ...f, end: Date.now() })) })),
+      deleteFast: (id) => set((s) => ({ fasts: s.fasts.filter((f) => f.id !== id) })),
       saveMeal: (name, items) => set((s) => ({ savedMeals: [...s.savedMeals, { id: uid(), name, items }] })),
       deleteSavedMeal: (id) => set((s) => ({ savedMeals: s.savedMeals.filter((m) => m.id !== id) })),
       addFoods: (date, meal, items) =>

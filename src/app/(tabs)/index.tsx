@@ -22,6 +22,7 @@ export default function Today() {
   const targets = useTargets();
   const totals = useDayTotals();
   const streak = useStreak();
+  const activeFast = useStore((s) => s.fasts.find((f) => !f.end));
 
   const program = programs.find((p) => p.id === activeProgramId) ?? programs[0];
   // Sıradaki gün: bu programla yapılan son antrenmandan sonraki gün
@@ -257,6 +258,20 @@ export default function Today() {
           </Pressable>
         ))}
       </Row>
+
+      <Card style={{ marginTop: 10 }} onPress={() => router.push('/fasting')}>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <View style={{ flex: 1 }}>
+            <Label>{tx('Aralıklı oruç', 'Fasting')}</Label>
+            <Text style={{ fontFamily: fonts.displayAlt, color: colors.text, fontSize: 17, marginTop: 4 }}>
+              {activeFast
+                ? tx(`${Math.floor((Date.now() - activeFast.start) / 3600000)} saattir oruçtasın`, `Fasting for ${Math.floor((Date.now() - activeFast.start) / 3600000)}h`)
+                : tx('Oruç zamanlayıcısı', 'Fasting timer')}
+            </Text>
+          </View>
+          <Text style={{ fontFamily: fonts.display, color: colors.accentText, fontSize: 22 }}>→</Text>
+        </Row>
+      </Card>
 
       {/* Tip */}
       <SectionTitle title={tx('Günün ipucu', 'Tip of the day')} />
