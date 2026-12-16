@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ExerciseBrowser } from '../../components/ExerciseBrowser';
 import { IconClose, IconPlus, IconTrash } from '../../components/icons';
 import { TopBar } from '../../components/TopBar';
+import { shareProgram } from '../../lib/share';
 import { Body, Button, Card, Field, Label, Row, Screen, Stepper, tap } from '../../components/ui';
 import { exerciseById } from '../../data/exercises';
 import { loc } from '../../data/exercises.en';
@@ -46,6 +47,7 @@ export default function ProgramEditor() {
       },
   );
   const [pickerDay, setPickerDay] = useState<string | null>(null);
+  const [shareMsg, setShareMsg] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>(p.days[0]?.id ?? null);
 
   const updateDay = (dayId: string, fn: (d: ProgramDay) => ProgramDay) =>
@@ -287,6 +289,21 @@ export default function ProgramEditor() {
       />
 
       <Button title={tx('Kaydet', 'Save')} style={{ marginTop: 24 }} onPress={save} />
+      {existing && p.days.some((d) => d.exercises.length) ? (
+        <Button
+          variant="ghost"
+          icon="↗"
+          title={shareMsg ?? tx('Programı paylaş', 'Share program')}
+          style={{ marginTop: 10 }}
+          onPress={async () => {
+            const r = await shareProgram(p);
+            if (r === 'copied') {
+              setShareMsg(tx('Bağlantı kopyalandı ✓', 'Link copied ✓'));
+              setTimeout(() => setShareMsg(null), 2500);
+            }
+          }}
+        />
+      ) : null}
 
       <Modal visible={!!pickerDay} animationType="slide" onRequestClose={() => setPickerDay(null)} presentationStyle="pageSheet">
         <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: Platform.OS === 'ios' ? 12 : insets.top }}>
