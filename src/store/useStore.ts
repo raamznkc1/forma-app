@@ -153,12 +153,17 @@ export interface FoodEntry {
   grams: number;
 }
 
+export type TodayCard = 'readiness' | 'water' | 'steps' | 'challenges' | 'habits' | 'tip';
+export const TODAY_CARDS: TodayCard[] = ['readiness', 'water', 'steps', 'challenges', 'habits', 'tip'];
+
 export interface Settings {
   reminders: ReminderSettings;
   /** Planlanan antrenman günleri (0 = Pazartesi) */
   trainingDays?: number[];
   /** Günlük adım hedefi */
   stepGoal?: number;
+  /** Bugün ekranında gizlenen kartlar */
+  hiddenCards?: TodayCard[];
   theme: 'system' | 'dark' | 'light';
   /** Vurgu rengi (ACCENTS anahtarı) */
   accent?: string;

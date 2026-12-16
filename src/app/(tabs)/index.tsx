@@ -11,7 +11,7 @@ import { loc } from '../../data/exercises.en';
 import { fmtDate, greeting, tx, WEEKDAYS_SHORT } from '../../i18n';
 import { useDayTotals, useStreak, useTargets } from '../../lib/hooks';
 import { tipOfDay } from '../../lib/tips';
-import { todayKey, useStore } from '../../store/useStore';
+import { todayKey, useStore, type TodayCard } from '../../store/useStore';
 import { colors, fonts } from '../../theme';
 
 export default function Today() {
@@ -28,6 +28,8 @@ export default function Today() {
   const streak = useStreak();
   const activeFast = useStore((s) => s.fasts.find((f) => !f.end));
   const trainingDays = useStore((s) => s.settings.trainingDays);
+  const hidden = useStore((s) => s.settings.hiddenCards);
+  const show = (k: TodayCard) => !hidden?.includes(k);
   const setSettings = useStore((s) => s.setSettings);
 
   const program = programs.find((p) => p.id === activeProgramId) ?? programs[0];
@@ -178,9 +180,11 @@ export default function Today() {
       </Body>
 
       {/* Readiness */}
-      <View style={{ marginTop: 10 }}>
-        <ReadinessCard />
-      </View>
+      {show('readiness') ? (
+        <View style={{ marginTop: 10 }}>
+          <ReadinessCard />
+        </View>
+      ) : null}
 
       {/* Next workout */}
       <SectionTitle title={tx('Sıradaki antrenman', 'Up next')} action={tx('Programlar', 'Programs')} onAction={() => router.push('/train')} />
@@ -236,6 +240,8 @@ export default function Today() {
         </Card>
       )}
 
+      {show('water') ? (
+        <>
       {/* Water */}
       <SectionTitle title={tx('Su', 'Water')} />
       <Card>
@@ -270,16 +276,26 @@ export default function Today() {
           ))}
         </Row>
       </Card>
+        </>
+      ) : null}
 
-      <StepsCard />
+      {show('steps') ? <StepsCard /> : null}
 
       {/* Weekly challenges */}
-      <SectionTitle title={tx('Haftalık görevler', 'Weekly challenges')} />
-      <ChallengesCard />
+      {show('challenges') ? (
+        <>
+          <SectionTitle title={tx('Haftalık görevler', 'Weekly challenges')} />
+          <ChallengesCard />
+        </>
+      ) : null}
 
       {/* Habits */}
-      <SectionTitle title={tx('Alışkanlıklar', 'Habits')} />
-      <HabitsCard />
+      {show('habits') ? (
+        <>
+          <SectionTitle title={tx('Alışkanlıklar', 'Habits')} />
+          <HabitsCard />
+        </>
+      ) : null}
 
       {/* Quick actions */}
       <SectionTitle title={tx('Hızlı ekle', 'Quick add')} />
@@ -324,10 +340,18 @@ export default function Today() {
       </Card>
 
       {/* Tip */}
-      <SectionTitle title={tx('Günün ipucu', 'Tip of the day')} action={tx('Rehber', 'Guide')} onAction={() => router.push('/guide')} />
-      <Card tone="outline">
-        <Body style={{ fontSize: 16, lineHeight: 23 }}>{tipOfDay()}</Body>
-      </Card>
+      {show('tip') ? (
+        <>
+          <SectionTitle title={tx('Günün ipucu', 'Tip of the day')} action={tx('Rehber', 'Guide')} onAction={() => router.push('/guide')} />
+          <Card tone="outline">
+            <Body style={{ fontSize: 16, lineHeight: 23 }}>{tipOfDay()}</Body>
+          </Card>
+        </>
+      ) : null}
+
+      <Pressable onPress={() => router.push('/profile')} style={{ alignSelf: 'center', marginTop: 20, padding: 8 }}>
+        <Text style={{ fontFamily: fonts.bodyBold, color: colors.faint, fontSize: 12 }}>⚙ {tx('Bu ekranı özelleştir', 'Customize this screen')}</Text>
+      </Pressable>
     </Screen>
   );
 }

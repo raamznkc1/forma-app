@@ -8,7 +8,7 @@ import { useTargets, workoutVolume } from '../../lib/hooks';
 import { exportBackup, importBackup } from '../../lib/backup';
 import { exportCsv } from '../../lib/csv';
 import { useAchievements } from '../../lib/useAchievements';
-import { useStore } from '../../store/useStore';
+import { useStore, TODAY_CARDS, type TodayCard } from '../../store/useStore';
 import { ACCENTS, colors, fonts, type Accent } from '../../theme';
 
 export default function ProfileTab() {
@@ -231,6 +231,34 @@ export default function ProfileTab() {
               );
             })}
           </Row>
+        </View>
+        <View>
+          <Label style={{ marginBottom: 8, fontSize: 10 }}>{tx('Bugün ekranı kartları', 'Today screen cards')}</Label>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {TODAY_CARDS.map((k) => {
+              const on = !settings.hiddenCards?.includes(k);
+              const names: Record<TodayCard, string> = {
+                readiness: tx('Hazırlık', 'Readiness'),
+                water: tx('Su', 'Water'),
+                steps: tx('Adımlar', 'Steps'),
+                challenges: tx('Görevler', 'Challenges'),
+                habits: tx('Alışkanlıklar', 'Habits'),
+                tip: tx('İpucu', 'Tip'),
+              };
+              return (
+                <Chip
+                  key={k}
+                  label={(on ? '✓ ' : '') + names[k]}
+                  active={on}
+                  onPress={() => {
+                    tap();
+                    const cur = settings.hiddenCards ?? [];
+                    setSettings({ hiddenCards: on ? [...cur, k] : cur.filter((x) => x !== k) });
+                  }}
+                />
+              );
+            })}
+          </View>
         </View>
         <View>
           <Label style={{ marginBottom: 8, fontSize: 10 }}>{tx('Dil', 'Language')}</Label>
