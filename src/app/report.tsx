@@ -1,11 +1,15 @@
 import { useMemo, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Svg, { Line, Rect, Text as SvgText } from 'react-native-svg';
 import { TopBar } from '../components/TopBar';
 import { Body, Card, Label, Row, Screen, SectionTitle, Segmented } from '../components/ui';
 import { macrosFor } from '../data/foods';
 import { fmtDate, tx, fmtNum } from '../i18n';
+import { router } from 'expo-router';
+import { exerciseById } from '../data/exercises';
+import { loc } from '../data/exercises.en';
 import { round } from '../lib/calc';
+import { findPlateaus } from '../lib/plateau';
 import { useFoodById, useTargets, workoutVolume } from '../lib/hooks';
 import { todayKey, useStore } from '../store/useStore';
 import { colors, fonts } from '../theme';
@@ -48,6 +52,7 @@ export default function Report() {
   const foodLog = useStore((s) => s.foodLog);
   const water = useStore((s) => s.water);
   const workouts = useStore((s) => s.workouts);
+  const plateaus = useMemo(() => findPlateaus(workouts).slice(0, 4), [workouts]);
   const measurements = useStore((s) => s.measurements);
   const getFood = useFoodById();
   const t = useTargets();
@@ -216,6 +221,35 @@ export default function Report() {
           </Card>
         ))}
       </Row>
+
+      {plateaus.length ? (
+        <>
+          <SectionTitle title={tx('Plato uyarısı', 'Plateau watch')} />
+          <Card tone="outline">
+            <Body color={colors.muted} style={{ fontSize: 13, marginBottom: 10 }}>
+              {tx(
+                'Bu hareketlerde son seanslarda rekor kıramadın. Dene: tekrar aralığını değiştir, 1 hafta yükü %10 azalt (deload) ya da varyasyon değiştir.',
+                'No new bests on these lifts lately. Try: change the rep range, take a deload week at −10%, or swap the variation.',
+              )}
+            </Body>
+            {plateaus.map((p) => {
+              const ex = exerciseById(p.exerciseId);
+              return (
+                <Pressable
+                  key={p.exerciseId}
+                  style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 8, borderTopWidth: 1, borderColor: colors.line }}
+                  onPress={() => router.push(`/exercise/${p.exerciseId}`)}
+                >
+                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, flex: 1 }}>{ex ? loc(ex).name : p.exerciseId}</Text>
+                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.amber, fontSize: 12 }}>
+                    {p.sessions} {tx('seans', 'sessions')} · ~{p.weeks} {tx('hf', 'wk')} · 1RM {round(p.best, 1)}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </Card>
+        </>
+      ) : null}
 
       <SectionTitle title={tx('Vücut & su', 'Body & water')} />
       <Row gap={10}>
