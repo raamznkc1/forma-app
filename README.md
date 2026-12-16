@@ -15,7 +15,11 @@
 - **Program editörü:** günleri, hareketleri, set, tekrar ve dinlenme sürelerini sen belirle
 - Hazır şablonlar: Tüm Vücut, Üst/Alt, İt/Çek/Bacak, Evde Tüm Vücut, Evde Başlangıç, Kalça & Bacak
 - **Program paylaşma:** bağlantıyla arkadaşına gönder, tek dokunuşla içe aktarsın
-- **Canlı antrenman kaydı:** önceki seans değerleri, otomatik dinlenme sayacı, hareket değiştirme, hareket notları
+- **Canlı antrenman kaydı:** önceki seans değerleri, otomatik dinlenme sayacı, hareket değiştirme, hareket notları, **süperset**
+- **Hafif gün** (yükleri %10 azalt), hazırlık puanı düşükse otomatik öneri
+- Antrenman sonrası **zorluk değerlendirmesi** ve geçmişten **antrenmanı tekrarlama**
+- **Plato uyarısı:** rekor kıramadığın hareketleri tespit edip çözüm önerir
+- **Haftalık set hedefleri:** her kas için önerilen set aralığına göre hacmin
 - **Isınma setleri** ve **aşamalı yüklenme önerisi** (hedef tekrarlar tamamsa ağırlığı artır)
 - Kişisel rekor (tahmini 1RM) tespiti, antrenman geçmişi, hacim takibi ve **6 aylık antrenman takvimi**
 - **Haftalık kas haritası:** önden/arkadan vücut üzerinde hangi kası ne kadar çalıştırdığın
@@ -29,7 +33,7 @@
 - Hedefe göre ideal yağ oranı aralığı ve görsel skala
 - **Hedef kilo ilerlemesi** ve son 4 haftanın eğilimine göre **tahmini varış tarihi**
 - **İlerleme fotoğrafları:** ön / yan / arka, önce–sonra karşılaştırması
-- Ölçüm grafikleri ve geçmiş
+- Ölçüm grafikleri, **hareketli ortalama eğilim çizgisi** ve hedef çizgisi
 
 ### 🥗 Beslenme
 - 125+ besinlik veritabanı, Türk mutfağı dahil (FatSecret tarzı)
@@ -37,7 +41,11 @@
 - Öğün bazlı kayıt (kahvaltı, öğle, akşam, ara öğün)
 - Kalori ve **protein / karbonhidrat / yağ** hedefleri, halka grafikleri
 - Favoriler, son eklenenler, **kayıtlı öğünler** ve **önceki günü kopyalama**
-- Kendi besinini ekleme, su takibi
+- Kendi besinini ekleme, tarif oluşturma, su takibi
+- **Aktivite kaydı:** koşu, bisiklet, yüzme, futbol… MET tabanlı kalori yakımı günlük bütçeye eklenir
+- **Adım sayar** (telefon sensörü ya da elle giriş) ve günlük adım hedefi
+- **Alışveriş listesi:** kayıtlı öğünlerinin malzemelerinden tek dokunuşla
+- **Özel hedefler:** kalori, protein, yağ ve su hedeflerini kendin belirle
 - **Aralıklı oruç zamanlayıcısı:** 12:12'den OMAD'a planlar, vücut evreleri ve geçmiş
 
 ### 🎯 Koçluk
@@ -45,14 +53,17 @@
 - **Haftada kaç gün spor yapmalısın?** Hedefine ve deneyimine göre öneri
 - **Günlük check-in:** uyku, enerji, kas ağrısı ve ruh haline göre **hazır olma puanı** ve antrenman tavsiyesi
 - **7 / 30 günlük rapor:** FORMA puanı, kalori grafiği, enerji dengesi, ortalama makrolar
-- 17 başarı rozeti, haftalık seri, günün ipucu
+- 23 başarı rozeti, **haftalık görevler**, haftalık seri, günün ipucu
+- **Antrenman günlerini planla**, dinlenme günü hatırlatması
+- **Rehber:** yağ yakımı, kas kazanımı, protein, yağ oranı, uyku ve ev antrenmanı üzerine kısa yazılar
 - **Hatırlatıcılar** (iOS/Android): antrenman günleri, su, haftalık ölçüm
 
 ### ⚙️ Diğer
 - **Türkçe / İngilizce**
-- **Koyu / açık tema** (ya da sistem teması)
+- **Koyu / açık tema** (ya da sistem teması) ve **6 vurgu rengi**
+- **Bugün ekranını özelleştir:** istediğin kartları gizle
 - Web sürümü **ana ekrana uygulama olarak eklenebilir** (PWA)
-- Veriler yalnızca cihazda saklanır; **yedek alma ve geri yükleme** (JSON)
+- Veriler yalnızca cihazda saklanır; **yedek alma ve geri yükleme** (JSON), **CSV dışa aktarma** (Excel / Sheets)
 
 ---
 
