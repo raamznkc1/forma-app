@@ -73,6 +73,7 @@ export interface LoggedSet {
 export interface WorkoutEntry {
   exerciseId: string;
   sets: LoggedSet[];
+  note?: string;
 }
 
 export interface WorkoutLog {

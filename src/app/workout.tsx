@@ -47,7 +47,9 @@ export default function Workout() {
   const [now, setNow] = useState(Date.now());
   const [restEnd, setRestEnd] = useState<number | null>(null);
   const [restTotal, setRestTotal] = useState(90);
-  const [picker, setPicker] = useState(false);
+  /** 'add' = yeni hareket, sayı = o sıradaki hareketi değiştir */
+  const [picker, setPicker] = useState<false | 'add' | number>(false);
+  const [noteOpen, setNoteOpen] = useState<Record<number, boolean>>({});
   const [summary, setSummary] = useState<{ log: WorkoutLog; prs: string[] } | null>(null);
 
   useEffect(() => {
@@ -74,6 +76,20 @@ export default function Workout() {
     for (const w of workouts) for (const e of w.entries) if (!map[e.exerciseId]) map[e.exerciseId] = e.sets;
     return map;
   }, [workouts]);
+
+  const lastNote = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const w of workouts) for (const e of w.entries) if (e.note && !map[e.exerciseId]) map[e.exerciseId] = e.note;
+    return map;
+  }, [workouts]);
+
+  /** Ağır ilk set için ısınma önerisi: %40×8, %60×5, %80×3 (2.5 kg'a yuvarlı) */
+  const warmup = (e: WorkoutEntry) => {
+    const top = Math.max(0, ...e.sets.map((s) => s.weight), ...(previous[e.exerciseId] ?? []).map((s) => s.weight));
+    if (top < 40 || e.sets.some((s) => s.done)) return null;
+    const r = (p: number) => Math.round((top * p) / 2.5) * 2.5;
+    return `${r(0.4)}×8 · ${r(0.6)}×5 · ${r(0.8)}×3`;
+  };
 
   const bestE1rm = useMemo(() => {
     const map: Record<string, number> = {};
@@ -202,10 +218,42 @@ export default function Workout() {
                     {ex ? loc(ex).name : e.exerciseId}
                   </Text>
                 </Pressable>
-                <Pressable hitSlop={8} onPress={() => update(entries.filter((_, i) => i !== ei))}>
-                  <IconClose color={colors.faint} size={18} />
-                </Pressable>
+                <Row gap={14}>
+                  <Pressable hitSlop={8} onPress={() => (tap(), setNoteOpen((o) => ({ ...o, [ei]: !o[ei] })))}>
+                    <Text style={{ fontFamily: fonts.bodyBold, color: e.note ? colors.accentText : colors.faint, fontSize: 13 }}>✎</Text>
+                  </Pressable>
+                  <Pressable hitSlop={8} onPress={() => (tap(), setPicker(ei))}>
+                    <Text style={{ fontFamily: fonts.bodyBold, color: colors.faint, fontSize: 15 }}>⇄</Text>
+                  </Pressable>
+                  <Pressable hitSlop={8} onPress={() => update(entries.filter((_, i) => i !== ei))}>
+                    <IconClose color={colors.faint} size={18} />
+                  </Pressable>
+                </Row>
               </Row>
+
+              {noteOpen[ei] || e.note ? (
+                <TextInput
+                  value={e.note ?? ''}
+                  onChangeText={(v) => update(entries.map((x, i) => (i === ei ? { ...x, note: v } : x)))}
+                  placeholder={tx('Not: koltuk ayarı, his, form…', 'Note: seat setting, feel, form…')}
+                  placeholderTextColor={colors.faint}
+                  multiline
+                  style={[
+                    { backgroundColor: colors.surface, borderRadius: 12, padding: 10, marginBottom: 8, color: colors.text, fontFamily: fonts.body, fontSize: 13, minHeight: 38 },
+                    Platform.OS === 'web' && ({ outlineStyle: 'none' } as any),
+                  ]}
+                />
+              ) : null}
+              {lastNote[e.exerciseId] && !e.note ? (
+                <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 12, marginBottom: 8 }} numberOfLines={2}>
+                  {tx('Geçen sefer', 'Last time')}: {lastNote[e.exerciseId]}
+                </Text>
+              ) : null}
+              {warmup(e) ? (
+                <Text style={{ fontFamily: fonts.bodyMed, color: colors.muted, fontSize: 12, marginBottom: 8 }}>
+                  {tx('Isınma', 'Warm-up')}: {warmup(e)}
+                </Text>
+              ) : null}
 
               <Row style={{ paddingHorizontal: 4, marginBottom: 6 }}>
                 <Label style={{ width: 34, fontSize: 9 }}>Set</Label>
@@ -309,7 +357,7 @@ export default function Workout() {
           );
         })}
 
-        <Button variant="ghost" title={tx('Hareket ekle', 'Add exercise')} icon="+" onPress={() => setPicker(true)} />
+        <Button variant="ghost" title={tx('Hareket ekle', 'Add exercise')} icon="+" onPress={() => setPicker('add')} />
         <Button
           variant="danger"
           title={tx('Antrenmanı iptal et', 'Discard workout')}
@@ -361,10 +409,10 @@ export default function Workout() {
         </View>
       ) : null}
 
-      <Modal visible={picker} animationType="slide" onRequestClose={() => setPicker(false)} presentationStyle="pageSheet">
+      <Modal visible={picker !== false} animationType="slide" onRequestClose={() => setPicker(false)} presentationStyle="pageSheet">
         <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: Platform.OS === 'ios' ? 12 : insets.top }}>
           <Row style={{ justifyContent: 'space-between', paddingHorizontal: 20, height: 56 }}>
-            <Text style={{ fontFamily: fonts.displayAlt, color: colors.text, fontSize: 18 }}>{tx('Hareket ekle', 'Add exercise')}</Text>
+            <Text style={{ fontFamily: fonts.displayAlt, color: colors.text, fontSize: 18 }}>{typeof picker === 'number' ? tx('Hareketi değiştir', 'Swap exercise') : tx('Hareket ekle', 'Add exercise')}</Text>
             <Button small title={tx('Tamam', 'Done')} onPress={() => setPicker(false)} />
           </Row>
           <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60, maxWidth: 760, width: '100%', alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
@@ -373,7 +421,18 @@ export default function Workout() {
               selectedIds={entries.map((e) => e.exerciseId)}
               onSelect={(ex) => {
                 if (entries.some((e) => e.exerciseId === ex.id)) return;
-                update([...entries, { exerciseId: ex.id, sets: [0, 1, 2].map(() => ({ reps: 10, weight: 0, done: false })) }]);
+                const prevSets = previous[ex.id];
+                if (typeof picker === 'number') {
+                  // aynı set sayısını koru, ağırlıkları sıfırla
+                  update(
+                    entries.map((x, i) =>
+                      i === picker ? { exerciseId: ex.id, sets: x.sets.map((s, j) => ({ reps: prevSets?.[j]?.reps ?? s.reps, weight: prevSets?.[j]?.weight ?? 0, done: false })) } : x,
+                    ),
+                  );
+                  setPicker(false);
+                  return;
+                }
+                update([...entries, { exerciseId: ex.id, sets: [0, 1, 2].map((j) => ({ reps: prevSets?.[j]?.reps ?? 10, weight: prevSets?.[j]?.weight ?? 0, done: false })) }]);
               }}
             />
           </ScrollView>
