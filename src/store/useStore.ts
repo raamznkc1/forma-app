@@ -142,6 +142,8 @@ export interface FoodEntry {
 
 export interface Settings {
   reminders: ReminderSettings;
+  /** Planlanan antrenman günleri (0 = Pazartesi) */
+  trainingDays?: number[];
   theme: 'system' | 'dark' | 'light';
   lang: 'tr' | 'en';
   units: 'metric';

@@ -25,6 +25,8 @@ export default function Today() {
   const totals = useDayTotals();
   const streak = useStreak();
   const activeFast = useStore((s) => s.fasts.find((f) => !f.end));
+  const trainingDays = useStore((s) => s.settings.trainingDays);
+  const setSettings = useStore((s) => s.setSettings);
 
   const program = programs.find((p) => p.id === activeProgramId) ?? programs[0];
   // Sıradaki gün: bu programla yapılan son antrenmandan sonraki gün
@@ -35,6 +37,7 @@ export default function Today() {
   const burned = useStore((s) => s.activities.filter((a) => a.date === todayKey()).reduce((a, x) => a + x.kcal, 0));
   const remaining = Math.round(targets.macros.kcal + burned - totals.kcal);
   const todayIdx = (new Date().getDay() + 6) % 7;
+  const restDay = !!trainingDays?.length && !trainingDays.includes(todayIdx) && !streak.daysDone.has(todayIdx) && !activeWorkout;
 
   const beginNext = () => {
     if (!program || !nextDay) return;
@@ -138,9 +141,16 @@ export default function Today() {
         {WEEKDAYS_SHORT().map((d, i) => {
           const done = streak.daysDone.has(i);
           const isToday = i === todayIdx;
+          const planned = trainingDays?.includes(i);
           return (
-            <View
+            <Pressable
               key={i}
+              onPress={() => {
+                tap();
+                const cur = trainingDays ?? [];
+                setSettings({ trainingDays: cur.includes(i) ? cur.filter((x) => x !== i) : [...cur, i].sort() });
+              }}
+              accessibilityLabel={tx(`${d}: antrenman günü olarak işaretle`, `${d}: toggle training day`)}
               style={{
                 flex: 1,
                 height: 64,
@@ -153,11 +163,17 @@ export default function Today() {
               }}
             >
               <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: done ? colors.limeInk : colors.muted }}>{d}</Text>
-              <Text style={{ fontSize: 14, marginTop: 2, color: done ? colors.limeInk : colors.faint }}>{done ? '●' : '○'}</Text>
-            </View>
+              <Text style={{ fontSize: 14, marginTop: 2, color: done ? colors.limeInk : planned ? colors.accentText : colors.faint }}>{done ? '●' : planned ? '◆' : '○'}</Text>
+            </Pressable>
           );
         })}
       </Row>
+
+      <Body color={colors.faint} style={{ fontSize: 11, marginTop: 6 }}>
+        {trainingDays?.length
+          ? tx(`◆ planlı gün · haftada ${trainingDays.length} gün`, `◆ planned day · ${trainingDays.length} days a week`)
+          : tx('Antrenman günlerini planlamak için günlere dokun', 'Tap days to plan your training days')}
+      </Body>
 
       {/* Readiness */}
       <View style={{ marginTop: 10 }}>
@@ -166,6 +182,14 @@ export default function Today() {
 
       {/* Next workout */}
       <SectionTitle title={tx('Sıradaki antrenman', 'Up next')} action={tx('Programlar', 'Programs')} onAction={() => router.push('/train')} />
+      {restDay ? (
+        <Card tone="outline" style={{ marginBottom: 10 }}>
+          <Text style={{ fontFamily: fonts.displayAlt, color: colors.text, fontSize: 17 }}>{tx('Bugün dinlenme günü 🌙', 'Rest day today 🌙')}</Text>
+          <Body color={colors.muted} style={{ fontSize: 13, marginTop: 4 }}>
+            {tx('Kaslar dinlenirken büyür. Hafif yürüyüş, esneme ve iyi uyku yeter.', 'Muscles grow while you rest. A light walk, stretching and good sleep are enough.')}
+          </Body>
+        </Card>
+      ) : null}
       {program && nextDay ? (
         <Card style={{ padding: 0, overflow: 'hidden' }}>
           <View style={{ padding: 20, backgroundColor: program.color }}>
