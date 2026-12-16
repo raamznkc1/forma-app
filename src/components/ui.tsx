@@ -65,12 +65,12 @@ export function Screen({
 }) {
   const insets = useSafeAreaInsets();
   const content = (
-    <View style={[padded && { paddingHorizontal: 20 }, { paddingBottom: 120, maxWidth: 760, width: '100%', alignSelf: 'center' }]}>
+    <View style={[padded && { paddingHorizontal: 20 }, { paddingBottom: 120, maxWidth: 480, width: '100%', alignSelf: 'center' }]}>
       {children}
     </View>
   );
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top }}>
+    <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top, width: '100%', maxWidth: 480, alignSelf: 'center' }}>
       {header}
       {scroll ? (
         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
@@ -124,7 +124,7 @@ export const Spacer = ({ h = 16 }: { h?: number }) => <View style={{ height: h }
 
 export function SectionTitle({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   return (
-    <Row style={{ justifyContent: 'space-between', marginTop: 28, marginBottom: 12 }}>
+    <Row style={{ justifyContent: 'space-between', marginTop: 20, marginBottom: 10 }}>
       <Label>{title}</Label>
       {action ? (
         <Pressable onPress={onAction} hitSlop={10}>
@@ -416,7 +416,7 @@ const build = () => StyleSheet.create({
   label: { fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 1.6, color: colors.muted, textTransform: 'uppercase' },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.text },
   num: { fontFamily: fonts.display, fontSize: 28, color: colors.text, letterSpacing: -0.5 },
-  card: { borderRadius: radius.lg, padding: 18 },
+  card: { borderRadius: 26, padding: 16, ...(Platform.OS === 'web' ? ({ boxShadow: '0 1px 2px rgba(20,16,8,0.04), 0 8px 24px rgba(20,16,8,0.05)' } as any) : { shadowColor: '#140F05', shadowOpacity: 0.06, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 1 }) },
   btn: { height: 54, borderRadius: radius.pill, paddingHorizontal: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   btnText: { fontFamily: fonts.bodyBold, letterSpacing: 0.3 },
   chip: { paddingHorizontal: 14, height: 36, borderRadius: radius.pill, borderWidth: 1, justifyContent: 'center' },

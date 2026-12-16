@@ -1,4 +1,4 @@
-import { Redirect, Tabs } from 'expo-router';
+import { Redirect, router, Tabs } from 'expo-router';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IconBody, IconFood, IconMe, IconToday, IconTrain } from '../../components/icons';
@@ -15,7 +15,7 @@ const TABS = [
   { name: 'profile', label: () => tx('Profil', 'Me'), Icon: IconMe },
 ];
 
-function TabBar({ state, navigation }: any) {
+function TabBar({ state }: any) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 12) }]} pointerEvents="box-none">
@@ -29,7 +29,7 @@ function TabBar({ state, navigation }: any) {
               key={route.key}
               onPress={() => {
                 tap();
-                if (!focused) navigation.navigate(route.name);
+                if (!focused) router.navigate((route.name === 'index' ? '/' : '/' + route.name) as any);
               }}
               style={styles.item}
               accessibilityRole="tab"
@@ -66,7 +66,7 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', paddingHorizontal: 12 },
+  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', paddingHorizontal: 14 },
   bar: {
     flexDirection: 'row',
     borderRadius: 28,
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 6,
     width: '100%',
-    maxWidth: 520,
+    maxWidth: 456,
     ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(16px)' } as any) : {}),
   },
   item: { flex: 1, alignItems: 'center', gap: 4 },

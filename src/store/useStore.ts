@@ -169,6 +169,8 @@ export interface Settings {
   theme: 'system' | 'dark' | 'light';
   /** Vurgu rengi (ACCENTS anahtarı) */
   accent?: string;
+  /** Tasarım sürümü; eski kurulumları yeni açık temaya bir kez geçirir */
+  designV?: number;
   lang: 'tr' | 'en';
   units: 'metric';
   restTimerSec: number;
@@ -261,7 +263,7 @@ const defaultProfile: Profile = {
 };
 
 const initial = {
-  settings: { theme: 'dark', lang: 'tr', units: 'metric', restTimerSec: 90, reminders: DEFAULT_REMINDERS } as Settings,
+  settings: { theme: 'light', designV: 2, lang: 'tr', units: 'metric', restTimerSec: 90, reminders: DEFAULT_REMINDERS } as Settings,
   profile: defaultProfile,
   measurements: [] as Measurement[],
   programs: [] as Program[],
@@ -411,7 +413,7 @@ export const useStore = create<State>()(
         return {
           ...current,
           ...p,
-          settings: { ...current.settings, ...(p.settings ?? {}), reminders: { ...DEFAULT_REMINDERS, ...(p.settings?.reminders ?? {}) } },
+          settings: { ...current.settings, ...(p.settings ?? {}), ...(p.settings && p.settings.designV !== 2 ? { theme: 'light' as const, designV: 2 } : {}), reminders: { ...DEFAULT_REMINDERS, ...(p.settings?.reminders ?? {}) } },
           profile: { ...current.profile, ...(p.profile ?? {}) },
         };
       },

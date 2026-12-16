@@ -27,10 +27,10 @@ const dark = {
 };
 
 const light: typeof dark = {
-  bg: '#F2EEE6',
+  bg: '#F6F3EC',
   surface: '#FFFFFF',
-  surface2: '#E9E4DA',
-  surface3: '#DDD7CB',
+  surface2: '#EFEBE1',
+  surface3: '#E4DED1',
   line: '#D3CDC0',
   text: '#0E0E10',
   muted: '#6A665E',
