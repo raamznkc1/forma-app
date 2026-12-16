@@ -8,7 +8,7 @@ import { IconCheck, IconClose, IconPlus, IconTimer } from '../components/icons';
 import { Body, Button, Card, Label, Row, tap } from '../components/ui';
 import { exerciseById } from '../data/exercises';
 import { loc } from '../data/exercises.en';
-import { tx } from '../i18n';
+import { tx, fmtNum } from '../i18n';
 import { oneRepMax, round } from '../lib/calc';
 import { workoutVolume } from '../lib/hooks';
 import { useStore, type WorkoutEntry, type WorkoutLog } from '../store/useStore';
@@ -98,7 +98,7 @@ export default function Workout() {
           <Row gap={10} style={{ marginTop: 32 }}>
             {[
               [tx('Süre', 'Time'), fmt(summary.log.durationSec)],
-              [tx('Hacim', 'Volume'), `${Math.round(vol).toLocaleString()} kg`],
+              [tx('Hacim', 'Volume'), `${fmtNum(Math.round(vol))} kg`],
               ['Set', String(sets)],
             ].map(([l, v]) => (
               <View key={l} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.08)', borderRadius: 18, padding: 14 }}>

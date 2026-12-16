@@ -5,7 +5,7 @@ import { MuscleMap } from '../../components/MuscleMap';
 import { Body, Card, Display, Label, Row, Screen, SectionTitle, tap } from '../../components/ui';
 import { REGIONS } from '../../data/exercises';
 import { programFromTemplate, TEMPLATES } from '../../data/templates';
-import { fmtDate, pick, tx } from '../../i18n';
+import { fmtDate, pick, tx, fmtNum } from '../../i18n';
 import { useTargets, workoutVolume } from '../../lib/hooks';
 import { useStore } from '../../store/useStore';
 import { colors, fonts } from '../../theme';
@@ -198,7 +198,7 @@ export default function Train() {
                   </Body>
                 </View>
                 <Text style={{ fontFamily: fonts.display, color: colors.text, fontSize: 18 }}>
-                  {Math.round(workoutVolume(w.entries)).toLocaleString()}
+                  {fmtNum(Math.round(workoutVolume(w.entries)))}
                   <Text style={{ fontSize: 11, color: colors.muted }}> kg</Text>
                 </Text>
               </Row>

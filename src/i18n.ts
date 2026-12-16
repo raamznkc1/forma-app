@@ -32,3 +32,6 @@ export function greeting() {
 
 /** Yüzde biçimi: TR '%18', EN '18%' */
 export const pct = (v: number | string) => (lang === 'en' ? `${v}%` : `%${v}`);
+
+/** Sayı biçimi (seçili dile göre binlik ayırıcı) */
+export const fmtNum = (n: number) => n.toLocaleString(locale());

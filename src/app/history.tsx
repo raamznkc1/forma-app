@@ -4,7 +4,7 @@ import { TopBar } from '../components/TopBar';
 import { Body, Button, Card, Empty, Label, Row, Screen } from '../components/ui';
 import { exerciseById } from '../data/exercises';
 import { loc } from '../data/exercises.en';
-import { fmtDate, tx } from '../i18n';
+import { fmtDate, tx, fmtNum } from '../i18n';
 import { workoutVolume } from '../lib/hooks';
 import { useStore } from '../store/useStore';
 import { colors, fonts } from '../theme';
@@ -24,7 +24,7 @@ export default function History() {
         <Row gap={10} style={{ marginTop: 16 }}>
           {[
             [tx('Süre', 'Time'), `${Math.round(w.durationSec / 60)} ${tx('dk', 'min')}`],
-            [tx('Hacim', 'Volume'), `${Math.round(workoutVolume(w.entries)).toLocaleString()} kg`],
+            [tx('Hacim', 'Volume'), `${fmtNum(Math.round(workoutVolume(w.entries)))} kg`],
             ['Set', String(w.entries.reduce((a, e) => a + e.sets.length, 0))],
           ].map(([l, v]) => (
             <Card key={l} style={{ flex: 1, paddingVertical: 14 }}>
@@ -82,7 +82,7 @@ export default function History() {
                       {fmtDate(x.date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} · {Math.round(x.durationSec / 60)} {tx('dk', 'min')}
                     </Body>
                   </View>
-                  <Text style={{ fontFamily: fonts.display, color: colors.text }}>{Math.round(workoutVolume(x.entries)).toLocaleString()} kg</Text>
+                  <Text style={{ fontFamily: fonts.display, color: colors.text }}>{fmtNum(Math.round(workoutVolume(x.entries)))} kg</Text>
                 </Row>
               </Card>
             </Pressable>

@@ -126,6 +126,8 @@ export default function Today() {
       {/* Week strip */}
       <SectionTitle
         title={tx(`Bu hafta · ${streak.thisWeekCount}/${targets.frequency.days} antrenman`, `This week · ${streak.thisWeekCount}/${targets.frequency.days} workouts`)}
+        action={tx('Rapor', 'Report')}
+        onAction={() => router.push('/report')}
       />
       <Row gap={6}>
         {WEEKDAYS_SHORT().map((d, i) => {
