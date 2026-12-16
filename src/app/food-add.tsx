@@ -166,8 +166,20 @@ export default function FoodAdd() {
           </View>
         ) : tab === 'new' ? (
           <View style={{ marginTop: 20, gap: 12 }}>
+            <Pressable
+              onPress={() => (tap(), router.push('/recipe'))}
+              style={{ padding: 16, borderRadius: 18, backgroundColor: colors.lime, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+            >
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontFamily: fonts.displayAlt, color: colors.limeInk, fontSize: 16 }}>{tx('Tarif oluştur', 'Create a recipe')}</Text>
+                <Text style={{ fontFamily: fonts.body, color: colors.limeInk, fontSize: 12, marginTop: 2 }}>
+                  {tx('Malzemelerden porsiyon makrosu hesapla', 'Per-serving macros from ingredients')}
+                </Text>
+              </View>
+              <Text style={{ fontFamily: fonts.display, color: colors.limeInk, fontSize: 20 }}>→</Text>
+            </Pressable>
             <Body color={colors.muted}>
-              {tx('Etiketteki 100 g değerlerini gir. Kendi tariflerini de ekleyebilirsin.', 'Enter values per 100 g from the label. You can add your own recipes too.')}
+              {tx('Ya da etiketteki 100 g değerlerini gir:', 'Or enter the per-100 g values from the label:')}
             </Body>
             <Field label={tx('Besin adı', 'Food name')} value={cf.name} onChangeText={(v) => setCf({ ...cf, name: v })} />
             <Row gap={10}>
