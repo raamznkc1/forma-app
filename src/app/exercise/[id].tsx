@@ -1,9 +1,9 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { TopBar } from '../../components/TopBar';
 import { Body, Card, Label, LineChart, Row, Screen, SectionTitle } from '../../components/ui';
-import { exerciseById, LEVEL_LABEL, REGIONS } from '../../data/exercises';
+import { EXERCISES, exerciseById, LEVEL_LABEL, REGIONS } from '../../data/exercises';
 import { levelLabel, loc } from '../../data/exercises.en';
 import { fmtDate, pick, tx } from '../../i18n';
 import { oneRepMax, round } from '../../lib/calc';
@@ -38,6 +38,15 @@ export default function ExerciseDetail() {
   const ex = loc(raw);
   const region = REGIONS.find((r) => r.id === ex.region)!;
   const pr = history.reduce((a, h) => (h.e1rm > a ? h.e1rm : a), 0);
+  // Aynı bölge; önce farklı mekân (ev ↔ salon alternatifi), sonra ortak kas grubu
+  const alternatives = EXERCISES.filter((x) => x.region === raw.region && x.id !== raw.id)
+    .map((x) => ({
+      x,
+      score: (x.places.some((p) => !raw.places.includes(p)) ? 2 : 0) + (x.muscles.split(',')[0].trim() === raw.muscles.split(',')[0].trim() ? 3 : 0) + (x.level === raw.level ? 1 : 0),
+    }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 4)
+    .map((a) => a.x);
 
   return (
     <Screen header={<TopBar title={pick(region)} />}>
@@ -125,6 +134,32 @@ export default function ExerciseDetail() {
           </View>
         </>
       )}
+
+      {alternatives.length ? (
+        <>
+          <SectionTitle title={tx('Benzer hareketler', 'Similar exercises')} />
+          <View style={{ gap: 8 }}>
+            {alternatives.map((a) => {
+              const l = loc(a);
+              return (
+                <Pressable key={a.id} onPress={() => router.replace({ pathname: '/exercise/[id]', params: { id: a.id } })}>
+                  <Card style={{ paddingVertical: 12 }}>
+                    <Row style={{ justifyContent: 'space-between' }}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 15 }}>{l.name}</Text>
+                        <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 12, marginTop: 2 }} numberOfLines={1}>
+                          {a.places.map((p) => (p === 'home' ? tx('Ev', 'Home') : tx('Salon', 'Gym'))).join(' · ')} · {l.equipment}
+                        </Text>
+                      </View>
+                      <Text style={{ fontFamily: fonts.display, color: colors.accentText, fontSize: 18 }}>→</Text>
+                    </Row>
+                  </Card>
+                </Pressable>
+              );
+            })}
+          </View>
+        </>
+      ) : null}
     </Screen>
   );
 }
