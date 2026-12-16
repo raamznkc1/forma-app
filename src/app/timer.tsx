@@ -30,7 +30,9 @@ export default function IntervalTimer() {
   const [round, setRound] = useState(1);
   const [left, setLeft] = useState(5);
   const state = useRef({ phase, round, left });
-  state.current = { phase, round, left };
+  useEffect(() => {
+    state.current = { phase, round, left };
+  }, [phase, round, left]);
 
   useEffect(() => {
     if (!running) return;
