@@ -29,7 +29,14 @@
     },
     "plugins": [
       "expo-router",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "FORMA, besinlerin barkodunu okumak için kameranı kullanır.",
+          "recordAudioAndroid": false
+        }
+      ]
     ],
     "scheme": "forma",
     "backgroundColor": "#0A0A0B"

@@ -119,7 +119,7 @@ export default function Nutrition() {
                         {foodName(f)}
                       </Text>
                       <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 12, marginTop: 2 }}>
-                        {e.grams} g · P {Math.round(m.protein)} · K {Math.round(m.carbs)} · Y {Math.round(m.fat)}
+                        {e.grams} g · P {Math.round(m.protein)} · {tx('K', 'C')} {Math.round(m.carbs)} · {tx('Y', 'F')} {Math.round(m.fat)}
                       </Text>
                     </View>
                     <Text style={{ fontFamily: fonts.bodyBold, color: colors.text }}>{Math.round(m.kcal)}</Text>

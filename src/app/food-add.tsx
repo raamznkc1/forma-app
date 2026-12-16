@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BarcodeScanner } from '../components/BarcodeScanner';
 import { IconSearch, IconStar } from '../components/icons';
 import { TopBar } from '../components/TopBar';
 import { Body, Button, Card, Chip, Field, Label, Row, Segmented, tap } from '../components/ui';
@@ -10,6 +11,7 @@ import { categoryName, foodName, servingLabel } from '../data/foods.en';
 import { MEALS, mealForNow } from '../data/meals';
 import { tx } from '../i18n';
 import { useAllFoods } from '../lib/hooks';
+import { searchOff } from '../lib/off';
 import { todayKey, useStore, type Meal } from '../store/useStore';
 import { colors, fonts } from '../theme';
 
@@ -58,8 +60,39 @@ export default function FoodAdd() {
   const g = n(grams);
   const preview = sel ? macrosFor(sel, g) : null;
 
+  // Online search (Open Food Facts)
+  const saveFood = useStore((s) => s.saveFood);
+  const [online, setOnline] = useState<Food[] | null>(null);
+  const [onlineQ, setOnlineQ] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [onlineErr, setOnlineErr] = useState(false);
+  const [scan, setScan] = useState(false);
+
+  const searchOnline = async () => {
+    const term = q.trim();
+    if (term.length < 2) return;
+    setLoading(true);
+    setOnlineErr(false);
+    setOnlineQ(term);
+    try {
+      setOnline(await searchOff(term));
+    } catch {
+      setOnlineErr(true);
+      setOnline([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const pickFood = (f: Food) => {
+    tap();
+    setSel(f);
+    setGrams(String(f.serving.grams));
+  };
+
   const add = () => {
     if (!sel || g <= 0) return;
+    if (sel.id.startsWith('off-')) saveFood(sel);
     addFood(date, { foodId: sel.id, meal, grams: g });
     tap();
     setSel(null);
@@ -138,8 +171,19 @@ export default function FoodAdd() {
                 onChangeText={setQ}
                 placeholder={tx('Besin ara (ör. tavuk, yulaf)', 'Search food (e.g. chicken, oats)')}
                 placeholderTextColor={colors.faint}
+                onSubmitEditing={searchOnline}
+                returnKeyType="search"
                 style={[{ flex: 1, color: colors.text, fontFamily: fonts.bodyMed, fontSize: 15, height: '100%' }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as any)]}
               />
+              {Platform.OS !== 'web' ? (
+                <Pressable
+                  onPress={() => (tap(), setScan(true))}
+                  hitSlop={8}
+                  style={{ height: 34, paddingHorizontal: 10, borderRadius: 10, backgroundColor: colors.lime, justifyContent: 'center' }}
+                >
+                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.limeInk, fontSize: 12 }}>▥ {tx('Barkod', 'Scan')}</Text>
+                </Pressable>
+              ) : null}
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 12 }} contentContainerStyle={{ gap: 8 }}>
               <Chip label={tx('Tümü', 'All')} active={!cat} onPress={() => setCat(undefined)} color={colors.text} />
@@ -184,7 +228,7 @@ export default function FoodAdd() {
                         {f.custom ? <Text style={{ color: colors.accentText, fontSize: 11 }}>  ● {tx('özel', 'custom')}</Text> : null}
                       </Text>
                       <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 12, marginTop: 2 }}>
-                        {f.kcal} kcal · P {f.protein} · K {f.carbs} · Y {f.fat} <Text style={{ color: colors.faint }}>/100g</Text>
+                        {f.kcal} kcal · P {f.protein} · {tx('K', 'C')} {f.carbs} · {tx('Y', 'F')} {f.fat} <Text style={{ color: colors.faint }}>/100g</Text>
                       </Text>
                     </View>
                     <Pressable hitSlop={10} onPress={() => (tap(), toggleFavorite(f.id))}>
@@ -194,9 +238,59 @@ export default function FoodAdd() {
                 );
               })}
             </View>
+
+            {/* Online search */}
+            {tab === 'all' && q.trim().length >= 2 ? (
+              <View style={{ marginTop: 20 }}>
+                {onlineQ !== q.trim() || !online ? (
+                  <Button
+                    variant="dark"
+                    title={loading ? tx('Aranıyor…', 'Searching…') : tx(`"${q.trim()}" için internette ara`, `Search online for "${q.trim()}"`)}
+                    icon="🌐"
+                    onPress={searchOnline}
+                    disabled={loading}
+                  />
+                ) : (
+                  <>
+                    <Label style={{ marginBottom: 10 }}>
+                      🌐 Open Food Facts · {online.length} {tx('sonuç', 'results')}
+                    </Label>
+                    {onlineErr ? (
+                      <Body color={colors.coral}>{tx('Bağlantı hatası. İnternetini kontrol et.', 'Connection error. Check your internet.')}</Body>
+                    ) : online.length === 0 ? (
+                      <Body color={colors.muted}>{tx('Sonuç bulunamadı.', 'Nothing found.')}</Body>
+                    ) : null}
+                    <View style={{ gap: 6 }}>
+                      {online.map((f) => (
+                        <Pressable
+                          key={f.id}
+                          onPress={() => pickFood(f)}
+                          style={{
+                            padding: 14,
+                            borderRadius: 18,
+                            backgroundColor: sel?.id === f.id ? colors.surface2 : colors.surface,
+                            borderWidth: 1,
+                            borderColor: sel?.id === f.id ? colors.lime : 'transparent',
+                          }}
+                        >
+                          <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 15 }} numberOfLines={1}>
+                            {f.name}
+                          </Text>
+                          <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 12, marginTop: 2 }}>
+                            {f.kcal} kcal · P {f.protein} · {tx('K', 'C')} {f.carbs} · {tx('Y', 'F')} {f.fat} <Text style={{ color: colors.faint }}>/100g</Text>
+                          </Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                  </>
+                )}
+              </View>
+            ) : null}
           </>
         )}
       </ScrollView>
+
+      {Platform.OS !== 'web' ? <BarcodeScanner visible={scan} onClose={() => setScan(false)} onFound={pickFood} /> : null}
 
       {sel && preview ? (
         <View

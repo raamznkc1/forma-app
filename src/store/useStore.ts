@@ -1,4 +1,4 @@
-﻿import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { Food } from '../data/foods';
@@ -131,6 +131,8 @@ interface State {
   addFood: (date: string, e: Omit<FoodEntry, 'id'>) => void;
   removeFood: (date: string, id: string) => void;
   addCustomFood: (f: Omit<Food, 'id' | 'custom'>) => string;
+  /** Dış kaynaktan (ör. Open Food Facts) gelen besini kalıcı olarak sakla */
+  saveFood: (f: Food) => void;
   toggleFavorite: (foodId: string) => void;
 
   addWater: (date: string, ml: number) => void;
@@ -228,6 +230,8 @@ export const useStore = create<State>()(
         set((s) => ({ customFoods: [...s.customFoods, { ...f, id, custom: true }] }));
         return id;
       },
+      saveFood: (f) =>
+        set((s) => (s.customFoods.some((x) => x.id === f.id) ? {} : { customFoods: [...s.customFoods, { ...f, custom: true }] })),
       toggleFavorite: (foodId) =>
         set((s) => ({
           favoriteFoods: s.favoriteFoods.includes(foodId)

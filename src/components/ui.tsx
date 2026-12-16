@@ -201,7 +201,7 @@ export function Chip({
         active ? { backgroundColor: color, borderColor: color } : { backgroundColor: 'transparent', borderColor: colors.line },
       ]}
     >
-      <Text style={[s.chipText, { color: active ? colors.limeInk : colors.text }]}>{label}</Text>
+      <Text style={[s.chipText, { color: active ? (color === colors.text ? colors.bg : colors.limeInk) : colors.text }]}>{label}</Text>
     </Pressable>
   );
 }
