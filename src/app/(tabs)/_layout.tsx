@@ -32,6 +32,9 @@ function TabBar({ state, navigation }: any) {
                 if (!focused) navigation.navigate(route.name);
               }}
               style={styles.item}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: focused }}
+              accessibilityLabel={t.label()}
             >
               <View style={[styles.pill, focused && { backgroundColor: colors.lime }]}>
                 <t.Icon size={22} color={focused ? colors.limeInk : colors.muted} filled={focused} />

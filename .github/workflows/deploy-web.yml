@@ -30,6 +30,9 @@ jobs:
       - name: Typecheck
         run: npx tsc --noEmit
 
+      - name: Lint
+        run: npx expo lint
+
       - name: Export web build
         run: npx expo export --platform web
         env:
