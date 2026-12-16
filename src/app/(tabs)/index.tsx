@@ -29,6 +29,9 @@ export default function Today() {
   const activeFast = useStore((s) => s.fasts.find((f) => !f.end));
   const trainingDays = useStore((s) => s.settings.trainingDays);
   const hidden = useStore((s) => s.settings.hiddenCards);
+  const lastMeasure = useStore((s) => s.measurements.reduce<string | undefined>((a, m) => (!a || m.date > a ? m.date : a), undefined));
+  // gün farkı yerel tarih anahtarlarıyla (saat dilimi kaymasından etkilenmez)
+  const daysSinceMeasure = lastMeasure ? Math.round((Date.parse(todayKey()) - Date.parse(todayKey(new Date(lastMeasure)))) / 864e5) : null;
   const show = (k: TodayCard) => !hidden?.includes(k);
   const setSettings = useStore((s) => s.setSettings);
 
@@ -188,6 +191,21 @@ export default function Today() {
 
       {/* Next workout */}
       <SectionTitle title={tx('Sıradaki antrenman', 'Up next')} action={tx('Programlar', 'Programs')} onAction={() => router.push('/train')} />
+      {daysSinceMeasure == null || daysSinceMeasure >= 14 ? (
+        <Card tone="outline" style={{ marginBottom: 10 }} onPress={() => router.push('/measure')}>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontFamily: fonts.displayAlt, color: colors.text, fontSize: 16 }}>📏 {tx('Ölçüm zamanı', 'Time to measure')}</Text>
+              <Body color={colors.muted} style={{ fontSize: 13, marginTop: 2 }}>
+                {daysSinceMeasure == null
+                  ? tx('İlk ölçümünü gir, ilerlemen buradan başlasın.', 'Log your first measurement to start tracking.')
+                  : tx(`Son ölçümün ${daysSinceMeasure} gün önce. 2 haftada bir ölçmek eğilimi netleştirir.`, `Last measured ${daysSinceMeasure} days ago. Measuring every 2 weeks keeps the trend clear.`)}
+              </Body>
+            </View>
+            <Text style={{ fontFamily: fonts.display, color: colors.accentText, fontSize: 20 }}>→</Text>
+          </Row>
+        </Card>
+      ) : null}
       {restDay ? (
         <Card tone="outline" style={{ marginBottom: 10 }}>
           <Text style={{ fontFamily: fonts.displayAlt, color: colors.text, fontSize: 17 }}>{tx('Bugün dinlenme günü 🌙', 'Rest day today 🌙')}</Text>
