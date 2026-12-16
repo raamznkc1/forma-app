@@ -107,13 +107,13 @@ export default function Today() {
       ) : null}
 
       {/* Calorie hero */}
-      <Card style={{ marginTop: 20, padding: 22 }} onPress={() => router.push('/nutrition')}>
-        <Row gap={20}>
-          <Ring size={140} stroke={14} progress={totals.kcal / (targets.macros.kcal + burned)}>
-            <Text style={{ fontFamily: fonts.display, fontSize: 30, color: colors.text, letterSpacing: -1 }}>
+      <Card style={{ marginTop: 16, padding: 20, backgroundColor: '#141416' }} onPress={() => router.push('/nutrition')}>
+        <Row gap={18}>
+          <Ring size={128} stroke={13} track="#2C2C31" progress={totals.kcal / (targets.macros.kcal + burned)}>
+            <Text style={{ fontFamily: fonts.display, fontSize: 30, color: '#F3EFE6', letterSpacing: -1 }}>
               {Math.abs(remaining)}
             </Text>
-            <Text style={{ fontFamily: fonts.bodyMed, fontSize: 11, color: colors.muted }}>
+            <Text style={{ fontFamily: fonts.bodyMed, fontSize: 11, color: '#8C8880' }}>
               {remaining >= 0 ? tx('kcal kaldı', 'kcal left') : tx('kcal fazla', 'kcal over')}
             </Text>
             {burned ? <Text style={{ fontFamily: fonts.bodyBold, fontSize: 11, color: colors.coral, marginTop: 2 }}>🔥 +{burned}</Text> : null}
@@ -126,12 +126,14 @@ export default function Today() {
             ].map((m) => (
               <View key={m.l}>
                 <Row style={{ justifyContent: 'space-between', marginBottom: 5 }}>
-                  <Text style={{ fontFamily: fonts.bodyMed, color: colors.text, fontSize: 13 }}>{m.l}</Text>
-                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.muted, fontSize: 12 }}>
+                  <Text style={{ fontFamily: fonts.bodyMed, color: '#F3EFE6', fontSize: 13 }}>{m.l}</Text>
+                  <Text style={{ fontFamily: fonts.bodyBold, color: '#8C8880', fontSize: 12 }}>
                     {Math.round(m.v)}/{m.t}g
                   </Text>
                 </Row>
-                <Bar progress={m.v / m.t} color={m.c} height={6} />
+                <View style={{ height: 6, borderRadius: 3, backgroundColor: '#2C2C31', overflow: 'hidden' }}>
+                  <View style={{ width: `${Math.min(100, (m.v / m.t) * 100)}%`, height: '100%', borderRadius: 3, backgroundColor: m.c }} />
+                </View>
               </View>
             ))}
           </View>
@@ -317,7 +319,7 @@ export default function Today() {
 
       {/* Quick actions */}
       <SectionTitle title={tx('Hızlı ekle', 'Quick add')} />
-      <Row gap={10}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {[
           { l: tx('Öğün', 'Meal'), c: colors.amber, to: '/food-add' },
           { l: tx('Ölçüm', 'Measure'), c: colors.violet, to: '/measure' },
@@ -328,9 +330,10 @@ export default function Today() {
             key={a.l}
             onPress={() => (tap(), router.push(a.to as any))}
             style={({ pressed }) => ({
-              flex: 1,
-              height: 92,
-              borderRadius: 22,
+              width: '48%',
+              flexGrow: 1,
+              height: 84,
+              borderRadius: 24,
               backgroundColor: a.c,
               padding: 14,
               justifyContent: 'space-between',
@@ -341,7 +344,7 @@ export default function Today() {
             <Text style={{ fontFamily: fonts.displayAlt, color: colors.limeInk, fontSize: 15 }}>{a.l}</Text>
           </Pressable>
         ))}
-      </Row>
+      </View>
 
       <Card style={{ marginTop: 10 }} onPress={() => router.push('/fasting')}>
         <Row style={{ justifyContent: 'space-between' }}>
