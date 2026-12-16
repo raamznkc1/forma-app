@@ -50,6 +50,22 @@ export default function Train() {
         </Body>
       </Card>
 
+      <Row gap={10} style={{ marginTop: 10 }}>
+        {[
+          { l: tx('Hesaplayıcılar', 'Calculators'), s: tx('1RM, plaka, nabız', '1RM, plates, HR'), to: '/tools', c: colors.violet },
+          { l: tx('Geçmiş', 'History'), s: tx(`${workouts.length} antrenman`, `${workouts.length} workouts`), to: '/history', c: colors.sky },
+        ].map((x) => (
+          <Pressable
+            key={x.to}
+            onPress={() => (tap(), router.push(x.to as any))}
+            style={({ pressed }) => ({ flex: 1, borderRadius: 22, padding: 16, backgroundColor: x.c, transform: [{ scale: pressed ? 0.97 : 1 }] })}
+          >
+            <Text style={{ fontFamily: fonts.displayAlt, color: colors.limeInk, fontSize: 16 }}>{x.l}</Text>
+            <Text style={{ fontFamily: fonts.bodyMed, color: colors.limeInk, fontSize: 12, marginTop: 2, opacity: 0.8 }}>{x.s}</Text>
+          </Pressable>
+        ))}
+      </Row>
+
       {/* Library by region */}
       <SectionTitle title={tx('Hareket kütüphanesi', 'Exercise library')} action={tx('Tümü', 'All')} onAction={() => router.push('/library')} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 10 }}>
