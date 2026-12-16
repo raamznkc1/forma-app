@@ -69,6 +69,15 @@ export default function BodyTab() {
 
   const latest = (k: keyof Measurement) => [...measurements].reverse().find((m) => m[k] != null)?.[k] as number | undefined;
   const series = useMemo(() => measurements.filter((m) => m[metric] != null).map((m) => m[metric] as number), [measurements, metric]);
+  // Hareketli ortalama: günlük dalgalanmaları (su, tuz) bastırır
+  const trend = useMemo(() => {
+    if (series.length < 4) return undefined;
+    const k = Math.min(7, Math.max(3, Math.round(series.length / 3)));
+    return series.map((_, i) => {
+      const win = series.slice(Math.max(0, i - k + 1), i + 1);
+      return win.reduce((a, v) => a + v, 0) / win.length;
+    });
+  }, [series]);
   const first = series[0];
   const last = series[series.length - 1];
   const delta = series.length > 1 ? last - first : 0;
@@ -304,8 +313,28 @@ export default function BodyTab() {
           ) : null}
         </Row>
         <View style={{ marginTop: 12 }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
-          <LineChart data={series} width={w} color={metric === 'bodyFat' ? colors.coral : colors.lime} />
+          <LineChart
+            data={series}
+            width={w}
+            color={metric === 'bodyFat' ? colors.coral : colors.lime}
+            trend={trend}
+            target={metric === 'weight' ? profile.targetWeightKg : undefined}
+          />
         </View>
+        {trend || (metric === 'weight' && profile.targetWeightKg) ? (
+          <Row gap={14} style={{ marginTop: 8 }}>
+            {trend ? (
+              <Body color={colors.muted} style={{ fontSize: 11 }}>
+                ╌ {tx('Eğilim', 'Trend')} {round(trend[trend.length - 1], 1)}
+              </Body>
+            ) : null}
+            {metric === 'weight' && profile.targetWeightKg ? (
+              <Body color={colors.muted} style={{ fontSize: 11 }}>
+                ┈ {tx('Hedef', 'Target')} {profile.targetWeightKg}
+              </Body>
+            ) : null}
+          </Row>
+        ) : null}
       </Card>
 
       {/* Changes */}

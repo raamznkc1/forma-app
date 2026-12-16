@@ -341,11 +341,17 @@ export function LineChart({
   width,
   height = 140,
   color = colors.lime,
+  trend,
+  target,
 }: {
   data: number[];
   width: number;
   height?: number;
   color?: string;
+  /** Yumuşatılmış eğilim çizgisi (data ile aynı uzunlukta) */
+  trend?: number[];
+  /** Yatay hedef çizgisi */
+  target?: number;
 }) {
   if (data.length < 2) {
     return (
@@ -354,17 +360,25 @@ export function LineChart({
       </View>
     );
   }
-  const min = Math.min(...data);
-  const max = Math.max(...data);
+  const all = [...data, ...(target != null ? [target] : [])];
+  const min = Math.min(...all);
+  const max = Math.max(...all);
   const pad = 10;
   const span = max - min || 1;
-  const pts = data.map((v, i) => [pad + (i * (width - pad * 2)) / (data.length - 1), pad + (1 - (v - min) / span) * (height - pad * 2)]);
-  const d = pts.map((p, i) => {
-    if (i === 0) return `M${p[0]},${p[1]}`;
-    const prev = pts[i - 1];
-    const cx = (prev[0] + p[0]) / 2;
-    return `C${cx},${prev[1]} ${cx},${p[1]} ${p[0]},${p[1]}`;
-  }).join(' ');
+  const y = (v: number) => pad + (1 - (v - min) / span) * (height - pad * 2);
+  const toPts = (arr: number[]) => arr.map((v, i) => [pad + (i * (width - pad * 2)) / (arr.length - 1), y(v)]);
+  const smooth = (p: number[][]) =>
+    p
+      .map((q, i) => {
+        if (i === 0) return `M${q[0]},${q[1]}`;
+        const prev = p[i - 1];
+        const cx = (prev[0] + q[0]) / 2;
+        return `C${cx},${prev[1]} ${cx},${q[1]} ${q[0]},${q[1]}`;
+      })
+      .join(' ');
+  const pts = toPts(data);
+  const d = smooth(pts);
+  const trendD = trend && trend.length === data.length ? smooth(toPts(trend)) : null;
   const area = `${d} L${pts[pts.length - 1][0]},${height} L${pts[0][0]},${height} Z`;
   const last = pts[pts.length - 1];
   return (
@@ -376,7 +390,11 @@ export function LineChart({
         </LinearGradient>
       </Defs>
       <Path d={area} fill="url(#g)" />
-      <Path d={d} stroke={color} strokeWidth={3} fill="none" strokeLinecap="round" />
+      {target != null ? (
+        <Path d={`M${pad},${y(target)} L${width - pad},${y(target)}`} stroke={colors.muted} strokeWidth={1.5} strokeDasharray="2 6" strokeLinecap="round" />
+      ) : null}
+      <Path d={d} stroke={color} strokeWidth={trendD ? 2 : 3} strokeOpacity={trendD ? 0.55 : 1} fill="none" strokeLinecap="round" />
+      {trendD ? <Path d={trendD} stroke={colors.text} strokeWidth={2.5} strokeDasharray="7 5" fill="none" strokeLinecap="round" /> : null}
       <Circle cx={last[0]} cy={last[1]} r={6} fill={colors.bg} stroke={color} strokeWidth={3} />
     </Svg>
   );
