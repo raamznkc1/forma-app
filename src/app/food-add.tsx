@@ -26,7 +26,7 @@ export default function FoodAdd() {
   const date = params.date ?? todayKey();
   const [meal, setMeal] = useState<Meal>(params.meal ?? mealForNow());
   const [q, setQ] = useState('');
-  const [tab, setTab] = useState<'all' | 'fav' | 'recent' | 'new'>('all');
+  const [tab, setTab] = useState<'all' | 'fav' | 'recent' | 'meals' | 'new'>('all');
   const [cat, setCat] = useState<FoodCategory | undefined>();
   const [sel, setSel] = useState<Food | null>(null);
   const [grams, setGrams] = useState('100');
@@ -37,6 +37,9 @@ export default function FoodAdd() {
   const addFood = useStore((s) => s.addFood);
   const toggleFavorite = useStore((s) => s.toggleFavorite);
   const addCustomFood = useStore((s) => s.addCustomFood);
+  const savedMeals = useStore((s) => s.savedMeals);
+  const addFoods = useStore((s) => s.addFoods);
+  const deleteSavedMeal = useStore((s) => s.deleteSavedMeal);
 
   const recentIds = useMemo(() => {
     const keys = Object.keys(foodLog).sort().reverse();
@@ -114,13 +117,54 @@ export default function FoodAdd() {
             { id: 'all', label: tx('Tümü', 'All') },
             { id: 'recent', label: tx('Son', 'Recent') },
             { id: 'fav', label: tx('Favori', 'Favs') },
+            { id: 'meals', label: tx('Öğün', 'Meals') },
             { id: 'new', label: tx('+ Özel', '+ Custom') },
           ]}
           value={tab}
           onChange={setTab}
         />
 
-        {tab === 'new' ? (
+        {tab === 'meals' ? (
+          <View style={{ marginTop: 16, gap: 8 }}>
+            {savedMeals.length === 0 ? (
+              <Body color={colors.muted} style={{ textAlign: 'center', marginTop: 24 }}>
+                {tx(
+                  'Kayıtlı öğün yok. Beslenme ekranında bir öğünün yanındaki "Kaydet"e dokun.',
+                  'No saved meals. Tap "Save" next to a meal on the Food screen.',
+                )}
+              </Body>
+            ) : null}
+            {savedMeals.map((sm) => {
+              const kcal = sm.items.reduce((a, i) => {
+                const fd = foods.find((x) => x.id === i.foodId);
+                return a + (fd ? macrosFor(fd, i.grams).kcal : 0);
+              }, 0);
+              return (
+                <Pressable
+                  key={sm.id}
+                  onPress={() => {
+                    tap();
+                    addFoods(date, meal, sm.items);
+                    goBack();
+                  }}
+                  style={{ padding: 14, borderRadius: 18, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', gap: 12 }}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 15 }} numberOfLines={1}>
+                      {sm.name}
+                    </Text>
+                    <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 12, marginTop: 2 }}>
+                      {sm.items.length} {tx('besin', 'items')} · {Math.round(kcal)} kcal
+                    </Text>
+                  </View>
+                  <Pressable hitSlop={10} onPress={() => (tap(), deleteSavedMeal(sm.id))}>
+                    <Text style={{ color: colors.faint, fontSize: 18 }}>×</Text>
+                  </Pressable>
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : tab === 'new' ? (
           <View style={{ marginTop: 20, gap: 12 }}>
             <Body color={colors.muted}>
               {tx('Etiketteki 100 g değerlerini gir. Kendi tariflerini de ekleyebilirsin.', 'Enter values per 100 g from the label. You can add your own recipes too.')}

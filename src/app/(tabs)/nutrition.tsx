@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { IconBack, IconChevron, IconPlus } from '../../components/icons';
-import { Body, Card, Display, Label, Ring, Row, Screen, SectionTitle, tap } from '../../components/ui';
+import { Body, Button, Card, Display, Label, Ring, Row, Screen, SectionTitle, tap } from '../../components/ui';
 import { macrosFor } from '../../data/foods';
 import { foodName } from '../../data/foods.en';
 import { fmtDate, tx } from '../../i18n';
@@ -31,6 +31,23 @@ export default function Nutrition() {
   };
 
   const remaining = Math.round(targets.macros.kcal - totals.kcal);
+  const saveMeal = useStore((s) => s.saveMeal);
+  const addFoods = useStore((s) => s.addFoods);
+  const prevKey = (() => {
+    const d = new Date(date);
+    d.setDate(d.getDate() - 1);
+    return todayKey(d);
+  })();
+  const prevEntries = useStore((s) => s.foodLog[prevKey] ?? []);
+  const [savedMsg, setSavedMsg] = useState<string | null>(null);
+
+  const copyPrev = () => {
+    tap();
+    for (const m of MEALS) {
+      const items = prevEntries.filter((e) => e.meal === m.id).map((e) => ({ foodId: e.foodId, grams: e.grams }));
+      if (items.length) addFoods(key, m.id, items);
+    }
+  };
 
   return (
     <Screen>
@@ -93,6 +110,21 @@ export default function Nutrition() {
         </Row>
       </Card>
 
+      {entries.length === 0 && prevEntries.length > 0 ? (
+        <Button
+          variant="dark"
+          icon="↻"
+          title={tx(`Önceki günü kopyala (${prevEntries.length} besin)`, `Copy previous day (${prevEntries.length} items)`)}
+          onPress={copyPrev}
+          style={{ marginTop: 12 }}
+        />
+      ) : null}
+      {savedMsg ? (
+        <Body color={colors.accentText} style={{ textAlign: 'center', marginTop: 10 }}>
+          {savedMsg}
+        </Body>
+      ) : null}
+
       {/* Meals */}
       {MEALS.map((meal) => {
         const list = entries.filter((e) => e.meal === meal.id);
@@ -102,7 +134,17 @@ export default function Nutrition() {
         }, 0);
         return (
           <View key={meal.id}>
-            <SectionTitle title={`${meal.emoji}  ${meal.label()} · ${Math.round(kcal)} kcal`} />
+            <SectionTitle
+              title={`${meal.emoji}  ${meal.label()} · ${Math.round(kcal)} kcal`}
+              action={list.length > 1 ? tx('Kaydet', 'Save') : undefined}
+              onAction={() => {
+                const names = list.map((e) => getFood(e.foodId)).filter(Boolean).map((f) => foodName(f!));
+                const name = `${meal.label()}: ${names.slice(0, 2).join(', ')}${names.length > 2 ? ' +' + (names.length - 2) : ''}`;
+                saveMeal(name, list.map((e) => ({ foodId: e.foodId, grams: e.grams })));
+                setSavedMsg(tx(`Kaydedildi: ${name}`, `Saved: ${name}`));
+                setTimeout(() => setSavedMsg(null), 2500);
+              }}
+            />
             <Card style={{ padding: 6 }}>
               {list.map((e) => {
                 const f = getFood(e.foodId);
