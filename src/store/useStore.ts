@@ -120,6 +120,15 @@ export interface Habit {
   emoji: string;
 }
 
+export interface ActivityLog {
+  id: string;
+  date: string; // YYYY-MM-DD
+  type: string;
+  minutes: number;
+  distanceKm?: number;
+  kcal: number;
+}
+
 export type Meal = 'kahvalti' | 'ogle' | 'aksam' | 'ara';
 
 export interface FoodEntry {
@@ -156,6 +165,9 @@ interface State {
   checkins: Record<string, CheckIn>;
   habits: Habit[];
   favoriteExercises: string[];
+  activities: ActivityLog[];
+  addActivity: (a: Omit<ActivityLog, 'id'>) => void;
+  removeActivity: (id: string) => void;
   toggleFavoriteExercise: (id: string) => void;
   habitLog: Record<string, string[]>; // tarih -> tamamlanan alışkanlık id'leri
   addHabit: (name: string, emoji: string) => void;
@@ -227,6 +239,7 @@ const initial = {
   checkins: {} as Record<string, CheckIn>,
   habits: [] as Habit[],
   favoriteExercises: [] as string[],
+  activities: [] as ActivityLog[],
   habitLog: {} as Record<string, string[]>,
 };
 
@@ -303,6 +316,8 @@ export const useStore = create<State>()(
             : [...s.favoriteFoods, foodId],
         })),
 
+      addActivity: (a) => set((s) => ({ activities: [{ ...a, id: uid() }, ...s.activities] })),
+      removeActivity: (id) => set((s) => ({ activities: s.activities.filter((x) => x.id !== id) })),
       toggleFavoriteExercise: (id) =>
         set((s) => ({ favoriteExercises: s.favoriteExercises.includes(id) ? s.favoriteExercises.filter((x) => x !== id) : [...s.favoriteExercises, id] })),
       addHabit: (name, emoji) => set((s) => ({ habits: [...s.habits, { id: uid(), name, emoji }] })),

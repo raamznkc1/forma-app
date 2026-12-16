@@ -32,7 +32,8 @@ export default function Today() {
   const lastIdx = program ? program.days.findIndex((d) => d.id === lastForProgram?.dayId) : -1;
   const nextDay = program ? program.days[(lastIdx + 1) % Math.max(1, program.days.length)] : undefined;
 
-  const remaining = Math.round(targets.macros.kcal - totals.kcal);
+  const burned = useStore((s) => s.activities.filter((a) => a.date === todayKey()).reduce((a, x) => a + x.kcal, 0));
+  const remaining = Math.round(targets.macros.kcal + burned - totals.kcal);
   const todayIdx = (new Date().getDay() + 6) % 7;
 
   const beginNext = () => {
@@ -98,13 +99,14 @@ export default function Today() {
       {/* Calorie hero */}
       <Card style={{ marginTop: 20, padding: 22 }} onPress={() => router.push('/nutrition')}>
         <Row gap={20}>
-          <Ring size={140} stroke={14} progress={totals.kcal / targets.macros.kcal}>
+          <Ring size={140} stroke={14} progress={totals.kcal / (targets.macros.kcal + burned)}>
             <Text style={{ fontFamily: fonts.display, fontSize: 30, color: colors.text, letterSpacing: -1 }}>
               {Math.abs(remaining)}
             </Text>
             <Text style={{ fontFamily: fonts.bodyMed, fontSize: 11, color: colors.muted }}>
               {remaining >= 0 ? tx('kcal kaldı', 'kcal left') : tx('kcal fazla', 'kcal over')}
             </Text>
+            {burned ? <Text style={{ fontFamily: fonts.bodyBold, fontSize: 11, color: colors.coral, marginTop: 2 }}>🔥 +{burned}</Text> : null}
           </Ring>
           <View style={{ flex: 1, gap: 12 }}>
             {[
@@ -253,6 +255,7 @@ export default function Today() {
         {[
           { l: tx('Öğün', 'Meal'), c: colors.amber, to: '/food-add' },
           { l: tx('Ölçüm', 'Measure'), c: colors.violet, to: '/measure' },
+          { l: tx('Aktivite', 'Activity'), c: colors.coral, to: '/activity' },
           { l: tx('Hareketler', 'Exercises'), c: colors.sky, to: '/library' },
         ].map((a) => (
           <Pressable

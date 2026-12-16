@@ -30,7 +30,8 @@ export default function Nutrition() {
     setDate(n);
   };
 
-  const remaining = Math.round(targets.macros.kcal - totals.kcal);
+  const burned = useStore((s) => s.activities.filter((a) => a.date === key).reduce((a, x) => a + x.kcal, 0));
+  const remaining = Math.round(targets.macros.kcal + burned - totals.kcal);
   const saveMeal = useStore((s) => s.saveMeal);
   const addFoods = useStore((s) => s.addFoods);
   const prevKey = (() => {
@@ -79,6 +80,15 @@ export default function Nutrition() {
             <Label>{tx('Hedef', 'Goal')}</Label>
             <Text style={{ fontFamily: fonts.display, fontSize: 26, color: colors.muted }}>{targets.macros.kcal}</Text>
           </View>
+          <Pressable
+            style={{ alignItems: 'center' }}
+            onPress={() => (tap(), router.push({ pathname: '/activity', params: { date: key } }))}
+            accessibilityRole="button"
+            accessibilityLabel={tx('Aktivite ekle', 'Log activity')}
+          >
+            <Label>{tx('Egzersiz', 'Exercise')}</Label>
+            <Text style={{ fontFamily: fonts.display, fontSize: 26, color: burned ? colors.coral : colors.faint }}>{burned ? `+${burned}` : '+'}</Text>
+          </Pressable>
           <View style={{ alignItems: 'flex-end' }}>
             <Label>{remaining >= 0 ? tx('Kalan', 'Left') : tx('Fazla', 'Over')}</Label>
             <Text style={{ fontFamily: fonts.display, fontSize: 26, color: remaining >= 0 ? colors.accentText : colors.coral }}>{Math.abs(remaining)}</Text>
