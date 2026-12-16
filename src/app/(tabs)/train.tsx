@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { IconChevron, IconPlus } from '../../components/icons';
+import { MuscleMap } from '../../components/MuscleMap';
 import { Body, Card, Display, Label, Row, Screen, SectionTitle, tap } from '../../components/ui';
 import { REGIONS } from '../../data/exercises';
 import { programFromTemplate, TEMPLATES } from '../../data/templates';
@@ -65,6 +66,11 @@ export default function Train() {
           </Pressable>
         ))}
       </Row>
+
+      <SectionTitle title={tx('Son 7 günde çalışan kaslar', 'Muscles trained · last 7 days')} />
+      <Card>
+        <MuscleMap workouts={workouts} />
+      </Card>
 
       {/* Library by region */}
       <SectionTitle title={tx('Hareket kütüphanesi', 'Exercise library')} action={tx('Tümü', 'All')} onAction={() => router.push('/library')} />
