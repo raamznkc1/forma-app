@@ -45,6 +45,13 @@
           "resizeMode": "contain",
           "backgroundColor": "#0A0A0B"
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "FORMA, ilerleme fotoğraflarını seçmek için galerine erişir.",
+          "cameraPermission": "FORMA, ilerleme fotoğrafı ve barkod için kameranı kullanır."
+        }
       ]
     ],
     "scheme": "forma",

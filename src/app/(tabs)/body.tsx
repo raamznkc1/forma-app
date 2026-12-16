@@ -62,6 +62,7 @@ export default function BodyTab() {
   const profile = useStore((s) => s.profile);
   const measurements = useStore((s) => s.measurements);
   const deleteMeasurement = useStore((s) => s.deleteMeasurement);
+  const photoCount = useStore((s) => s.photos.length);
   const t = useTargets();
   const [metric, setMetric] = useState<Metric>('weight');
   const [w, setW] = useState(320);
@@ -178,6 +179,19 @@ export default function BodyTab() {
           <Text style={{ fontFamily: fonts.body, fontSize: 11, color: colors.muted }}>{tx('0.5 altı sağlıklı', 'under 0.5 is healthy')}</Text>
         </Card>
       </Row>
+
+      {/* Photos */}
+      <Card style={{ marginTop: 10 }} tone="outline" onPress={() => router.push('/photos')}>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontFamily: fonts.displayAlt, color: colors.text, fontSize: 17 }}>{tx('İlerleme fotoğrafları', 'Progress photos')}</Text>
+            <Body color={colors.muted} style={{ fontSize: 13 }}>
+              {photoCount ? tx(`${photoCount} fotoğraf · önce / sonra karşılaştır`, `${photoCount} photos · compare before / after`) : tx('Önce / sonra karşılaştırması yap', 'Compare before / after')}
+            </Body>
+          </View>
+          <Text style={{ fontFamily: fonts.display, color: colors.accentText, fontSize: 22 }}>→</Text>
+        </Row>
+      </Card>
 
       {/* Trend */}
       <SectionTitle title={tx('Değişim', 'Progress')} />

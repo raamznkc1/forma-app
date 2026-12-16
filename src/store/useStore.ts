@@ -84,6 +84,14 @@ export interface WorkoutLog {
   durationSec: number;
 }
 
+export interface ProgressPhoto {
+  id: string;
+  date: string;
+  uri: string;
+  pose: 'front' | 'side' | 'back';
+  weight?: number;
+}
+
 export type Meal = 'kahvalti' | 'ogle' | 'aksam' | 'ara';
 
 export interface FoodEntry {
@@ -113,6 +121,9 @@ interface State {
   customFoods: Food[];
   favoriteFoods: string[];
   water: Record<string, number>;
+  photos: ProgressPhoto[];
+  addPhoto: (p: Omit<ProgressPhoto, 'id'>) => void;
+  deletePhoto: (id: string) => void;
 
   setProfile: (p: Partial<Profile>) => void;
   addMeasurement: (m: Omit<Measurement, 'id'>) => void;
@@ -164,6 +175,7 @@ const initial = {
   customFoods: [] as Food[],
   favoriteFoods: [] as string[],
   water: {} as Record<string, number>,
+  photos: [] as ProgressPhoto[],
 };
 
 export const useStore = create<State>()(
@@ -239,6 +251,8 @@ export const useStore = create<State>()(
             : [...s.favoriteFoods, foodId],
         })),
 
+      addPhoto: (p) => set((s) => ({ photos: [...s.photos, { ...p, id: uid() }].sort((a, b) => a.date.localeCompare(b.date)) })),
+      deletePhoto: (id) => set((s) => ({ photos: s.photos.filter((x) => x.id !== id) })),
       addWater: (date, ml) => set((s) => ({ water: { ...s.water, [date]: Math.max(0, (s.water[date] ?? 0) + ml) } })),
       resetAll: () => set((s) => ({ ...initial, settings: s.settings })),
     }),
