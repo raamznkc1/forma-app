@@ -24,6 +24,8 @@ const confirm = (title: string, msg: string, onYes: () => void) => {
   ]);
 };
 
+const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
 export default function ProgramEditor() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
@@ -52,7 +54,7 @@ export default function ProgramEditor() {
   const save = () => {
     const prog = { ...p, name: p.name.trim() || tx('Programım', 'My Program') };
     saveProgram(prog);
-    router.back();
+    goBack();
   };
 
   const startDay = (d: ProgramDay) => {
@@ -85,7 +87,7 @@ export default function ProgramEditor() {
                 onPress={() =>
                   confirm(tx('Programı sil', 'Delete program'), tx('Bu işlem geri alınamaz.', 'This cannot be undone.'), () => {
                     deleteProgram(p.id);
-                    router.back();
+                    goBack();
                   })
                 }
                 style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}

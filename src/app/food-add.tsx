@@ -16,6 +16,8 @@ import { colors, fonts } from '../theme';
 const norm = (s: string) =>
   s.toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c');
 
+const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
 export default function FoodAdd() {
   const params = useLocalSearchParams<{ meal?: Meal; date?: string }>();
   const insets = useSafeAreaInsets();
@@ -61,7 +63,7 @@ export default function FoodAdd() {
     addFood(date, { foodId: sel.id, meal, grams: g });
     tap();
     setSel(null);
-    router.back();
+    goBack();
   };
 
   return (
@@ -223,7 +225,7 @@ export default function FoodAdd() {
             </Row>
             <Row gap={10} style={{ marginTop: 14 }}>
               <Field style={{ width: 130 }} keyboardType="decimal-pad" value={grams} onChangeText={setGrams} suffix="g" selectTextOnFocus />
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, alignItems: 'center' }}>
+              <ScrollView horizontal style={{ flex: 1 }} showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, alignItems: 'center' }}>
                 {[
                   { l: servingLabel(sel.serving.label), g: sel.serving.grams },
                   { l: `2 × ${servingLabel(sel.serving.label)}`, g: sel.serving.grams * 2 },

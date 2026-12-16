@@ -120,7 +120,7 @@ export default function Onboarding() {
             <Body color={colors.muted} style={{ marginTop: 8, marginBottom: 28 }}>
               {tx('Sana özel hesaplamalar için birkaç bilgi lazım.', 'A few details for calculations tailored to you.')}
             </Body>
-            <Field label={tx('Adın', 'Your name')} value={p.name} onChangeText={(v) => up({ name: v })} placeholder={tx('Örn. Ramazan', 'e.g. Alex')} autoFocus />
+            <Field label={tx('Adın', 'Your name')} value={p.name} onChangeText={(v) => up({ name: v })} placeholder={tx('Örn. Deniz', 'e.g. Alex')} autoFocus />
             <Label style={{ marginTop: 24, marginBottom: 8, fontSize: 10 }}>{tx('Cinsiyet', 'Sex')}</Label>
             <Segmented
               options={[

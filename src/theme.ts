@@ -22,6 +22,7 @@ const dark = {
   fat: '#FF5A36',
   danger: '#FF4D4D',
   dangerBg: '#2A1210',
+  doneBg: '#1B2410',
   tabBar: 'rgba(20,20,22,0.96)',
 };
 
@@ -46,6 +47,7 @@ const light: typeof dark = {
   fat: '#F04A26',
   danger: '#D92D2D',
   dangerBg: '#FBE3DE',
+  doneBg: '#E8F7C8',
   tabBar: 'rgba(255,255,255,0.97)',
 };
 

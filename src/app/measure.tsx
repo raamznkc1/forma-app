@@ -11,6 +11,8 @@ import { colors, fonts } from '../theme';
 
 type K = 'weight' | 'neck' | 'chest' | 'waist' | 'hip' | 'arm' | 'thigh' | 'calf' | 'bodyFat';
 
+const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
 export default function Measure() {
   const insets = useSafeAreaInsets();
   const profile = useStore((s) => s.profile);
@@ -48,7 +50,7 @@ export default function Measure() {
     });
     if (bf) m.bodyFat = round(bf, 1);
     addMeasurement(m);
-    router.back();
+    goBack();
   };
 
   const F = ({ k, label, hint }: { k: K; label: string; hint?: string }) => (

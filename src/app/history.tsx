@@ -9,6 +9,8 @@ import { workoutVolume } from '../lib/hooks';
 import { useStore } from '../store/useStore';
 import { colors, fonts } from '../theme';
 
+const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
 export default function History() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const workouts = useStore((s) => s.workouts);
@@ -55,7 +57,7 @@ export default function History() {
           style={{ marginTop: 20 }}
           onPress={() => {
             deleteWorkout(w.id);
-            router.back();
+            goBack();
           }}
         />
       </Screen>

@@ -1,4 +1,4 @@
-﻿import * as Haptics from 'expo-haptics';
+import * as Haptics from 'expo-haptics';
 import { type ReactNode } from 'react';
 import {
   Platform,
@@ -15,13 +15,14 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
+import { tx } from '../i18n';
 import { colors, fonts, onPaletteChange, radius } from '../theme';
 
 export const tap = () => {
   if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
 };
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€ Typography â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ───────── Typography ───────── */
 
 type TP = { children?: ReactNode; style?: StyleProp<TextStyle>; numberOfLines?: number; color?: string };
 
@@ -49,7 +50,7 @@ export const Num = ({ children, style, color }: TP) => (
   <Text style={[s.num, color ? { color } : null, style]}>{children}</Text>
 );
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€ Layout â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ───────── Layout ───────── */
 
 export function Screen({
   children,
@@ -127,14 +128,14 @@ export function SectionTitle({ title, action, onAction }: { title: string; actio
       <Label>{title}</Label>
       {action ? (
         <Pressable onPress={onAction} hitSlop={10}>
-          <Label color={colors.lime}>{action} â†’</Label>
+          <Label color={colors.accentText}>{action} →</Label>
         </Pressable>
       ) : null}
     </Row>
   );
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€ Controls â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ───────── Controls ───────── */
 
 export function Button({
   title,
@@ -272,7 +273,7 @@ export function Stepper({
   return (
     <Row gap={0} style={s.stepper}>
       <Pressable style={s.stepBtn} onPress={() => (tap(), onChange(Math.max(min, +(value - step).toFixed(2))))}>
-        <Text style={s.stepTxt}>âˆ’</Text>
+        <Text style={s.stepTxt}>−</Text>
       </Pressable>
       <Text style={s.stepVal}>
         {value}
@@ -285,7 +286,7 @@ export function Stepper({
   );
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€ Data viz â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ───────── Data viz ───────── */
 
 export function Ring({
   size = 120,
@@ -349,7 +350,7 @@ export function LineChart({
   if (data.length < 2) {
     return (
       <View style={{ height, alignItems: 'center', justifyContent: 'center' }}>
-        <Body color={colors.muted}>Grafik iÃ§in en az 2 kayÄ±t gerekli</Body>
+        <Body color={colors.muted}>{tx('Grafik için en az 2 kayıt gerekli', 'Need at least 2 entries for a chart')}</Body>
       </View>
     );
   }

@@ -32,6 +32,8 @@ const ask = (title: string, msg: string, yes: string, onYes: () => void) => {
   ]);
 };
 
+const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
 export default function Workout() {
   const insets = useSafeAreaInsets();
   const active = useStore((s) => s.activeWorkout);
@@ -119,7 +121,7 @@ export default function Workout() {
           ) : null}
           <View style={{ flex: 1 }} />
           <Pressable
-            onPress={() => router.back()}
+            onPress={() => goBack()}
             style={{ height: 56, borderRadius: 28, backgroundColor: colors.limeInk, alignItems: 'center', justifyContent: 'center', marginBottom: insets.bottom + 24 }}
           >
             <Text style={{ fontFamily: fonts.bodyBold, color: colors.lime, fontSize: 16 }}>{tx('Kapat', 'Close')}</Text>
@@ -133,7 +135,7 @@ export default function Workout() {
     return (
       <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
         <Body color={colors.muted}>{tx('Aktif antrenman yok.', 'No active workout.')}</Body>
-        <Button title={tx('Geri dön', 'Go back')} onPress={() => router.back()} style={{ marginTop: 16 }} />
+        <Button title={tx('Geri dön', 'Go back')} onPress={() => goBack()} style={{ marginTop: 16 }} />
       </View>
     );
   }
@@ -157,7 +159,7 @@ export default function Workout() {
     }
     const log = finish();
     if (log) setSummary({ log, prs });
-    else router.back();
+    else goBack();
   };
 
   return (
@@ -166,7 +168,7 @@ export default function Workout() {
       <View style={{ paddingHorizontal: 20, paddingVertical: 12, maxWidth: 760, width: '100%', alignSelf: 'center' }}>
         <Row style={{ justifyContent: 'space-between' }}>
           <Pressable
-            onPress={() => router.back()}
+            onPress={() => goBack()}
             style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}
           >
             <Text style={{ color: colors.text, fontSize: 18 }}>⌄</Text>
@@ -219,7 +221,7 @@ export default function Workout() {
                   <Row
                     key={si}
                     style={{
-                      backgroundColor: s.done ? (colors.bg === '#0A0A0B' ? '#1B2410' : '#E8F7C8') : colors.surface,
+                      backgroundColor: s.done ? colors.doneBg : colors.surface,
                       borderRadius: 14,
                       paddingHorizontal: 4,
                       height: 50,
@@ -315,7 +317,7 @@ export default function Workout() {
           onPress={() =>
             ask(tx('İptal et', 'Discard'), tx('Bu antrenman kaydedilmeyecek.', 'This workout will not be saved.'), tx('İptal et', 'Discard'), () => {
               cancel();
-              router.back();
+              goBack();
             })
           }
         />
