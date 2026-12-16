@@ -5,6 +5,7 @@ import { Body, Button, Card, Chip, Display, Field, Label, Row, Screen, SectionTi
 import { pick, tx } from '../../i18n';
 import { ACTIVITIES, EXPERIENCES, GOALS } from '../../lib/calc';
 import { useTargets, workoutVolume } from '../../lib/hooks';
+import { exportBackup, importBackup } from '../../lib/backup';
 import { useAchievements } from '../../lib/useAchievements';
 import { useStore } from '../../store/useStore';
 import { colors, fonts } from '../../theme';
@@ -42,18 +43,21 @@ export default function ProfileTab() {
       ]);
   };
 
-  const exportData = async () => {
-    const data = JSON.stringify(useStore.getState(), null, 2);
+  const [importMsg, setImportMsg] = useState<string | null>(null);
+  const doImport = async () => {
+    const go = async () => {
+      const r = await importBackup();
+      if (r.ok) setImportMsg(tx(`Yüklendi: ${r.workouts} antrenman, ${r.days} günlük beslenme`, `Imported: ${r.workouts} workouts, ${r.days} food days`));
+      else if (r.reason === 'invalid') setImportMsg(tx('Bu dosya geçerli bir FORMA yedeği değil.', 'This file is not a valid FORMA backup.'));
+    };
+    const msg = tx('Yedek yüklenince mevcut verilerin yerine geçer. Devam edilsin mi?', 'Importing replaces your current data. Continue?');
     if (Platform.OS === 'web') {
-      const blob = new Blob([data], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `forma-yedek-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-    } else {
-      const { Share } = await import('react-native');
-      Share.share({ message: data });
-    }
+      if (window.confirm(msg)) go();
+    } else
+      Alert.alert(tx('Yedeği yükle', 'Import backup'), msg, [
+        { text: tx('Vazgeç', 'Cancel'), style: 'cancel' },
+        { text: tx('Yükle', 'Import'), onPress: go },
+      ]);
   };
 
   return (
@@ -235,7 +239,13 @@ export default function ProfileTab() {
 
       <SectionTitle title={tx('Veri', 'Data')} />
       <View style={{ gap: 10 }}>
-        <Button variant="dark" title={tx('Verilerimi dışa aktar (JSON)', 'Export my data (JSON)')} onPress={exportData} />
+        <Button variant="dark" title={tx('Verilerimi dışa aktar (JSON)', 'Export my data (JSON)')} onPress={exportBackup} />
+        <Button variant="ghost" title={tx('Yedekten geri yükle', 'Restore from backup')} onPress={doImport} />
+        {importMsg ? (
+          <Body color={colors.accentText} style={{ textAlign: 'center' }}>
+            {importMsg}
+          </Body>
+        ) : null}
         <Button variant="danger" title={tx('Tüm verileri sıfırla', 'Reset all data')} onPress={reset} />
       </View>
 
