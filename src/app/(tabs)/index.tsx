@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { IconDrop, IconFlame, IconPlus } from '../../components/icons';
+import { HabitsCard } from '../../components/Habits';
 import { ReadinessCard } from '../../components/Readiness';
 import { Bar, Body, Button, Card, Label, Num, Ring, Row, Screen, SectionTitle, tap } from '../../components/ui';
 import { exerciseById } from '../../data/exercises';
@@ -237,6 +238,10 @@ export default function Today() {
           ))}
         </Row>
       </Card>
+
+      {/* Habits */}
+      <SectionTitle title={tx('Alışkanlıklar', 'Habits')} />
+      <HabitsCard />
 
       {/* Quick actions */}
       <SectionTitle title={tx('Hızlı ekle', 'Quick add')} />

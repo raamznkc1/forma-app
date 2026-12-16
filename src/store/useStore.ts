@@ -114,6 +114,12 @@ export interface CheckIn {
   mood?: number; // 1-5
 }
 
+export interface Habit {
+  id: string;
+  name: string;
+  emoji: string;
+}
+
 export type Meal = 'kahvalti' | 'ogle' | 'aksam' | 'ara';
 
 export interface FoodEntry {
@@ -148,6 +154,11 @@ interface State {
   savedMeals: SavedMeal[];
   fasts: Fast[];
   checkins: Record<string, CheckIn>;
+  habits: Habit[];
+  habitLog: Record<string, string[]>; // tarih -> tamamlanan alışkanlık id'leri
+  addHabit: (name: string, emoji: string) => void;
+  removeHabit: (id: string) => void;
+  toggleHabit: (date: string, id: string) => void;
   setCheckIn: (date: string, c: CheckIn) => void;
   startFast: (goalHours: number) => void;
   endFast: () => void;
@@ -212,6 +223,8 @@ const initial = {
   savedMeals: [] as SavedMeal[],
   fasts: [] as Fast[],
   checkins: {} as Record<string, CheckIn>,
+  habits: [] as Habit[],
+  habitLog: {} as Record<string, string[]>,
 };
 
 export const useStore = create<State>()(
@@ -287,6 +300,13 @@ export const useStore = create<State>()(
             : [...s.favoriteFoods, foodId],
         })),
 
+      addHabit: (name, emoji) => set((s) => ({ habits: [...s.habits, { id: uid(), name, emoji }] })),
+      removeHabit: (id) => set((s) => ({ habits: s.habits.filter((h) => h.id !== id) })),
+      toggleHabit: (date, id) =>
+        set((s) => {
+          const cur = s.habitLog[date] ?? [];
+          return { habitLog: { ...s.habitLog, [date]: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id] } };
+        }),
       setCheckIn: (date, c) => set((s) => ({ checkins: { ...s.checkins, [date]: c } })),
       startFast: (goalHours) =>
         set((s) => (s.fasts.some((f) => !f.end) ? {} : { fasts: [{ id: uid(), start: Date.now(), goalHours }, ...s.fasts] })),
