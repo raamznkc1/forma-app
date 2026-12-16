@@ -79,6 +79,38 @@ export default function BodyTab() {
   const leanMass = profile.weightKg * (1 - t.bodyFat / 100);
   const toTarget = profile.targetWeightKg ? round(profile.targetWeightKg - profile.weightKg, 1) : undefined;
 
+  // Her ölçü için ilk ve son kayıt; hedefe göre değişimin iyi/kötü yorumu
+  const changes = useMemo(() => {
+    const cut = profile.goal === 'cut' || profile.goal === 'recomp';
+    const bulk = profile.goal === 'bulk' || profile.goal === 'strength';
+    const defs: { k: keyof Measurement; label: string; unit: string; up?: boolean }[] = [
+      { k: 'weight', label: tx('Kilo', 'Weight'), unit: 'kg', up: bulk ? true : cut ? false : undefined },
+      { k: 'bodyFat', label: tx('Yağ oranı', 'Body fat'), unit: '%', up: false },
+      { k: 'waist', label: tx('Bel', 'Waist'), unit: 'cm', up: false },
+      { k: 'hip', label: tx('Kalça', 'Hips'), unit: 'cm' },
+      { k: 'chest', label: tx('Göğüs', 'Chest'), unit: 'cm', up: bulk ? true : undefined },
+      { k: 'arm', label: tx('Kol', 'Arm'), unit: 'cm', up: true },
+      { k: 'thigh', label: tx('Bacak', 'Thigh'), unit: 'cm' },
+      { k: 'calf', label: tx('Baldır', 'Calf'), unit: 'cm' },
+      { k: 'neck', label: tx('Boyun', 'Neck'), unit: 'cm' },
+    ];
+    return defs
+      .map((d) => {
+        const vals = measurements.filter((m) => m[d.k] != null).map((m) => m[d.k] as number);
+        if (vals.length < 2) return null;
+        const delta = round(vals[vals.length - 1] - vals[0], 1);
+        return {
+          k: d.k,
+          label: d.label,
+          first: `${vals[0]} ${d.unit}`,
+          last: String(vals[vals.length - 1]),
+          delta,
+          good: d.up == null || delta === 0 ? null : (delta > 0) === d.up,
+        };
+      })
+      .filter((x): x is NonNullable<typeof x> => !!x);
+  }, [measurements, profile.goal]);
+
   // Hedefe ilerleme ve son 4 haftanın eğilimine göre tahmini tarih
   const projection = useMemo(() => {
     const target = profile.targetWeightKg;
@@ -275,6 +307,27 @@ export default function BodyTab() {
           <LineChart data={series} width={w} color={metric === 'bodyFat' ? colors.coral : colors.lime} />
         </View>
       </Card>
+
+      {/* Changes */}
+      {changes.length ? (
+        <>
+          <SectionTitle title={tx('Başlangıçtan bu yana', 'Since you started')} />
+          <Card style={{ paddingVertical: 8 }}>
+            {changes.map((c, i) => (
+              <Row key={c.k} style={{ paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderColor: colors.line }}>
+                <Text style={{ flex: 1, fontFamily: fonts.bodyMed, color: colors.text }}>{c.label}</Text>
+                <Text style={{ width: 70, textAlign: 'right', fontFamily: fonts.body, color: colors.muted }}>{c.first}</Text>
+                <Text style={{ width: 24, textAlign: 'center', color: colors.faint }}>→</Text>
+                <Text style={{ width: 54, fontFamily: fonts.bodyBold, color: colors.text }}>{c.last}</Text>
+                <Text style={{ width: 64, textAlign: 'right', fontFamily: fonts.bodyBold, color: c.good == null ? colors.muted : c.good ? colors.accentText : colors.coral }}>
+                  {c.delta > 0 ? '+' : ''}
+                  {c.delta}
+                </Text>
+              </Row>
+            ))}
+          </Card>
+        </>
+      ) : null}
 
       {/* Log */}
       <SectionTitle title={tx('Ölçüm geçmişi', 'Measurement log')} />
