@@ -53,7 +53,13 @@
           "cameraPermission": "FORMA, ilerleme fotoğrafı ve barkod için kameranı kullanır."
         }
       ],
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "FORMA, günlük adımlarını saymak için hareket verilerini kullanır."
+        }
+      ]
     ],
     "scheme": "forma",
     "backgroundColor": "#0A0A0B"
