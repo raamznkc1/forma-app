@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { Food } from '../data/foods';
-import type { Activity, Experience, Goal, Sex } from '../lib/calc';
+import type { Activity, Experience, Goal, Sex, TargetOverrides } from '../lib/calc';
 import type { Place } from '../data/exercises';
 import { DEFAULT_REMINDERS, type ReminderSettings } from '../lib/reminders';
 
@@ -25,6 +25,8 @@ export interface Profile {
   experience: Experience;
   place: Place;
   targetWeightKg?: number;
+  /** Kullanıcının elle belirlediği hedefler (boşsa otomatik hesaplanır) */
+  overrides?: TargetOverrides;
   onboarded: boolean;
 }
 

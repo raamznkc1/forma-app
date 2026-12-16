@@ -32,10 +32,10 @@ export function useTargets() {
       bodyFatMeasured: bf != null,
       bmr: bmrV,
       tdee: tdeeV,
-      macros: macroTargets(tdeeV, profile.weightKg, profile.goal),
+      macros: macroTargets(tdeeV, profile.weightKg, profile.goal, profile.overrides),
       frequency: weeklyFrequency(profile.goal, profile.experience),
       targetFat: targetBodyFat(profile.sex, profile.goal),
-      water: waterTargetMl(profile.weightKg),
+      water: profile.overrides?.waterMl || waterTargetMl(profile.weightKg),
     };
   }, [profile, bf]);
 }

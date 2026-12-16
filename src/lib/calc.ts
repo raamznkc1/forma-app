@@ -183,7 +183,14 @@ export interface MacroTargets {
 }
 
 /** Hedefe göre günlük kalori & makro */
-export function macroTargets(tdeeValue: number, weightKg: number, goal: Goal): MacroTargets {
+export interface TargetOverrides {
+  kcal?: number;
+  proteinPerKg?: number;
+  fatPct?: number; // 0-1
+  waterMl?: number;
+}
+
+export function macroTargets(tdeeValue: number, weightKg: number, goal: Goal, o: TargetOverrides = {}): MacroTargets {
   const adj: Record<Goal, number> = {
     cut: -0.2,
     bulk: 0.1,
@@ -208,9 +215,9 @@ export function macroTargets(tdeeValue: number, weightKg: number, goal: Goal): M
     endurance: 0.22,
     health: 0.3,
   };
-  const kcal = Math.round(tdeeValue * (1 + adj[goal]));
-  const protein = Math.round(weightKg * proteinPerKg[goal]);
-  const fat = Math.round((kcal * fatPct[goal]) / 9);
+  const kcal = o.kcal && o.kcal >= 800 ? Math.round(o.kcal) : Math.round(tdeeValue * (1 + adj[goal]));
+  const protein = Math.round(weightKg * (o.proteinPerKg || proteinPerKg[goal]));
+  const fat = Math.round((kcal * (o.fatPct || fatPct[goal])) / 9);
   const carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
   return { kcal, protein, carbs, fat };
 }

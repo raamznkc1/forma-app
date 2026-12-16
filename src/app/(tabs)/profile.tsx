@@ -160,7 +160,7 @@ export default function ProfileTab() {
       </Card>
 
       {/* Goal */}
-      <SectionTitle title={tx('Hedef', 'Goal')} />
+      <SectionTitle title={tx('Hedef', 'Goal')} action={profile.overrides ? tx('Özel hedefler ✓', 'Custom targets ✓') : tx('Özelleştir', 'Customize')} onAction={() => router.push('/targets')} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {GOALS.map((g) => (
           <Chip key={g.id} label={pick(g)} active={profile.goal === g.id} onPress={() => setProfile({ goal: g.id })} />
