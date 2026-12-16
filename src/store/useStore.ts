@@ -88,6 +88,8 @@ export interface WorkoutLog {
   dayId?: string;
   entries: WorkoutEntry[];
   durationSec: number;
+  /** Seans zorluğu 1 (çok kolay) - 5 (tükeniş) */
+  rating?: number;
 }
 
 export interface ProgressPhoto {
@@ -216,6 +218,7 @@ interface State {
   finishWorkout: () => WorkoutLog | undefined;
   cancelWorkout: () => void;
   deleteWorkout: (id: string) => void;
+  rateWorkout: (id: string, rating: number) => void;
 
   addFood: (date: string, e: Omit<FoodEntry, 'id'>) => void;
   removeFood: (date: string, id: string) => void;
@@ -326,6 +329,7 @@ export const useStore = create<State>()(
       },
       cancelWorkout: () => set({ activeWorkout: undefined }),
       deleteWorkout: (id) => set((s) => ({ workouts: s.workouts.filter((w) => w.id !== id) })),
+      rateWorkout: (id, rating) => set((s) => ({ workouts: s.workouts.map((w) => (w.id === id ? { ...w, rating } : w)) })),
 
       addFood: (date, e) =>
         set((s) => ({ foodLog: { ...s.foodLog, [date]: [...(s.foodLog[date] ?? []), { ...e, id: uid() }] } })),

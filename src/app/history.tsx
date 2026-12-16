@@ -8,6 +8,7 @@ import { loc } from '../data/exercises.en';
 import { fmtDate, tx, fmtNum } from '../i18n';
 import { workoutVolume } from '../lib/hooks';
 import { useStore } from '../store/useStore';
+import { RATINGS } from '../lib/ratings';
 import { colors, fonts } from '../theme';
 
 const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -24,6 +25,11 @@ export default function History() {
     return (
       <Screen header={<TopBar title={fmtDate(w.date, { weekday: 'long', day: 'numeric', month: 'long' })} />}>
         <Text style={{ fontFamily: fonts.display, fontSize: 32, color: colors.text, letterSpacing: -1, marginTop: 8, textTransform: 'uppercase' }}>{w.title}</Text>
+        {w.rating ? (
+          <Text style={{ fontFamily: fonts.bodyBold, color: colors.muted, marginTop: 6 }}>
+            {RATINGS[w.rating - 1].e} {RATINGS[w.rating - 1].l()}
+          </Text>
+        ) : null}
         <Row gap={10} style={{ marginTop: 16 }}>
           {[
             [tx('Süre', 'Time'), `${Math.round(w.durationSec / 60)} ${tx('dk', 'min')}`],

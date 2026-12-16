@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ExerciseBrowser } from '../components/ExerciseBrowser';
 import { IconCheck, IconClose, IconTimer } from '../components/icons';
 import { Body, Button, Card, Label, Row, tap } from '../components/ui';
+import { RATINGS } from '../lib/ratings';
 import { exerciseById } from '../data/exercises';
 import { loc } from '../data/exercises.en';
 import { tx, fmtNum } from '../i18n';
@@ -60,6 +61,7 @@ async function shareSummary(log: WorkoutLog, prs: string[]) {
 
 const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
+
 export default function Workout() {
   const insets = useSafeAreaInsets();
   const active = useStore((s) => s.activeWorkout);
@@ -67,6 +69,7 @@ export default function Workout() {
   const programs = useStore((s) => s.programs);
   const update = useStore((s) => s.updateActiveWorkout);
   const finish = useStore((s) => s.finishWorkout);
+  const rateWorkout = useStore((s) => s.rateWorkout);
   const cancel = useStore((s) => s.cancelWorkout);
   const defaultRest = useStore((s) => s.settings.restTimerSec);
 
@@ -194,6 +197,31 @@ export default function Workout() {
               ))}
             </View>
           ) : null}
+          <Text style={{ fontFamily: fonts.bodyBold, color: colors.limeInk, letterSpacing: 1.5, fontSize: 11, marginTop: 24 }}>
+            {tx('NASIL GEÇTİ?', 'HOW DID IT FEEL?')}
+          </Text>
+          <Row gap={8} style={{ marginTop: 10 }}>
+            {RATINGS.map((r, i) => {
+              const on = summary.log.rating === i + 1;
+              return (
+                <Pressable
+                  key={i}
+                  onPress={() => {
+                    tap();
+                    rateWorkout(summary.log.id, i + 1);
+                    setSummary({ ...summary, log: { ...summary.log, rating: i + 1 } });
+                  }}
+                  accessibilityLabel={r.l()}
+                  style={{ flex: 1, height: 64, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? colors.limeInk : 'rgba(0,0,0,0.08)' }}
+                >
+                  <Text style={{ fontSize: 22 }}>{r.e}</Text>
+                  <Text style={{ fontFamily: fonts.bodyBold, fontSize: 9, color: on ? colors.lime : colors.limeInk, marginTop: 2 }} numberOfLines={1}>
+                    {r.l()}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </Row>
           <View style={{ flex: 1 }} />
           <Pressable
             onPress={() => shareSummary(summary.log, summary.prs)}
