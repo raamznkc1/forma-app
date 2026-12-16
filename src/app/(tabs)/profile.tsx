@@ -6,6 +6,7 @@ import { pick, tx } from '../../i18n';
 import { ACTIVITIES, EXPERIENCES, GOALS } from '../../lib/calc';
 import { useTargets, workoutVolume } from '../../lib/hooks';
 import { exportBackup, importBackup } from '../../lib/backup';
+import { exportCsv } from '../../lib/csv';
 import { useAchievements } from '../../lib/useAchievements';
 import { useStore } from '../../store/useStore';
 import { colors, fonts } from '../../theme';
@@ -253,6 +254,17 @@ export default function ProfileTab() {
       <SectionTitle title={tx('Veri', 'Data')} />
       <View style={{ gap: 10 }}>
         <Button variant="dark" title={tx('Verilerimi dışa aktar (JSON)', 'Export my data (JSON)')} onPress={exportBackup} />
+        <Row gap={8}>
+          {(
+            [
+              ['workouts', tx('Antrenman', 'Workouts')],
+              ['measurements', tx('Ölçüler', 'Body')],
+              ['nutrition', tx('Beslenme', 'Food')],
+            ] as const
+          ).map(([k, l]) => (
+            <Button key={k} variant="ghost" small title={`CSV · ${l}`} style={{ flex: 1 }} onPress={() => exportCsv(k)} />
+          ))}
+        </Row>
         <Button variant="ghost" title={tx('Yedekten geri yükle', 'Restore from backup')} onPress={doImport} />
         {importMsg ? (
           <Body color={colors.accentText} style={{ textAlign: 'center' }}>
