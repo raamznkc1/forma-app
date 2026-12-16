@@ -12,7 +12,7 @@ import { fmtDate, greeting, tx, WEEKDAYS_SHORT } from '../../i18n';
 import { useDayTotals, useStreak, useTargets } from '../../lib/hooks';
 import { tipOfDay } from '../../lib/tips';
 import { todayKey, useStore, type TodayCard } from '../../store/useStore';
-import { colors, fonts } from '../../theme';
+import { colors, fonts, themeMode } from '../../theme';
 
 export default function Today() {
   const profile = useStore((s) => s.profile);
@@ -73,6 +73,18 @@ export default function Today() {
             <Text style={{ color: colors.accentText }}>{profile.name || tx('sporcu', 'athlete')}</Text>
           </Text>
         </View>
+        <Row gap={10} style={{ alignItems: 'flex-start' }}>
+        <Pressable
+          onPress={() => {
+            tap();
+            setSettings({ theme: themeMode === 'dark' ? 'light' : 'dark' });
+          }}
+          accessibilityRole="button"
+          accessibilityLabel={tx('Koyu / açık mod', 'Dark / light mode')}
+          style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}
+        >
+          <Text style={{ fontSize: 20 }}>{themeMode === 'dark' ? '☀️' : '🌙'}</Text>
+        </Pressable>
         <View style={{ alignItems: 'center' }}>
           <View
             style={{
@@ -90,6 +102,7 @@ export default function Today() {
             {streak.weekStreak} {tx('hafta', 'wk')}
           </Text>
         </View>
+        </Row>
       </Row>
 
       {activeWorkout ? (
