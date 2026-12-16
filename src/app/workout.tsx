@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Alert, Modal, Platform, Pressable, ScrollView, Share, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ExerciseBrowser } from '../components/ExerciseBrowser';
 import { IconCheck, IconClose, IconTimer } from '../components/icons';
@@ -32,6 +32,31 @@ const ask = (title: string, msg: string, yes: string, onYes: () => void) => {
     { text: yes, style: 'destructive', onPress: onYes },
   ]);
 };
+
+async function shareSummary(log: WorkoutLog, prs: string[]) {
+  const vol = Math.round(workoutVolume(log.entries));
+  const lines = [
+    `💪 ${log.title}`,
+    `⏱ ${Math.round(log.durationSec / 60)} ${tx('dk', 'min')} · 🏋️ ${fmtNum(vol)} kg · ${log.entries.reduce((a, e) => a + e.sets.length, 0)} ${tx("set", "sets")}`,
+    '',
+    ...log.entries.map((e) => {
+      const ex = exerciseById(e.exerciseId);
+      const best = e.sets.reduce((a, s) => (s.weight * s.reps > a.weight * a.reps ? s : a), e.sets[0]);
+      return `• ${ex ? loc(ex).name : e.exerciseId}: ${e.sets.length}×${best ? (best.weight ? `${best.weight} kg × ${best.reps}` : best.reps) : ''}`;
+    }),
+    ...(prs.length ? ['', `🏆 ${tx('Yeni rekorlar', 'New records')}:`, ...prs.map((p) => `  ${p}`)] : []),
+    '',
+    tx('FORMA ile kaydedildi', 'Logged with FORMA'),
+  ];
+  const message = lines.join('\n');
+  if (Platform.OS === 'web') {
+    const nav = navigator as Navigator & { share?: (d: { text: string }) => Promise<void> };
+    if (nav.share) await nav.share({ text: message }).catch(() => {});
+    else await navigator.clipboard?.writeText(message);
+    return;
+  }
+  await Share.share({ message });
+}
 
 const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -170,6 +195,12 @@ export default function Workout() {
             </View>
           ) : null}
           <View style={{ flex: 1 }} />
+          <Pressable
+            onPress={() => shareSummary(summary.log, summary.prs)}
+            style={{ height: 52, borderRadius: 26, borderWidth: 2, borderColor: colors.limeInk, alignItems: 'center', justifyContent: 'center', marginBottom: 10 }}
+          >
+            <Text style={{ fontFamily: fonts.bodyBold, color: colors.limeInk, fontSize: 15 }}>↗ {tx('Paylaş', 'Share')}</Text>
+          </Pressable>
           <Pressable
             onPress={() => goBack()}
             style={{ height: 56, borderRadius: 28, backgroundColor: colors.limeInk, alignItems: 'center', justifyContent: 'center', marginBottom: insets.bottom + 24 }}
