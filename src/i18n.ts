@@ -29,3 +29,6 @@ export function greeting() {
   if (h < 18) return tx('İyi günler', 'Good afternoon');
   return tx('İyi akşamlar', 'Good evening');
 }
+
+/** Yüzde biçimi: TR '%18', EN '18%' */
+export const pct = (v: number | string) => (lang === 'en' ? `${v}%` : `%${v}`);

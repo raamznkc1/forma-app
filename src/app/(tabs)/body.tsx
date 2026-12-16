@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { IconPlus } from '../../components/icons';
 import { Body, Card, Display, Label, LineChart, Row, Screen, SectionTitle, Segmented, tap } from '../../components/ui';
-import { fmtDate, tx } from '../../i18n';
+import { fmtDate, pct, tx } from '../../i18n';
 import { bmiLabel, fatCategories, fatCategory, idealWeightRange, round, waistToHeight } from '../../lib/calc';
 import { useTargets } from '../../lib/hooks';
 import { useStore, type Measurement } from '../../store/useStore';
@@ -125,7 +125,7 @@ export default function BodyTab() {
           <View>
             <Label>{tx('Yağ oranı', 'Body fat')}</Label>
             <Text style={{ fontFamily: fonts.display, fontSize: 40, color: cat.color, letterSpacing: -1, marginTop: 2 }}>
-              %{round(t.bodyFat, 1)}
+              {pct(round(t.bodyFat, 1))}
             </Text>
             <Text style={{ fontFamily: fonts.bodyMed, fontSize: 12, color: colors.muted }}>
               {cat.label} · {t.bodyFatMeasured ? tx('ölçümden', 'measured') : tx('tahmini (BMI)', 'estimated (BMI)')}
@@ -134,7 +134,7 @@ export default function BodyTab() {
           <View style={{ alignItems: 'flex-end' }}>
             <Label>{tx('Hedefin için', 'For your goal')}</Label>
             <Text style={{ fontFamily: fonts.display, fontSize: 24, color: colors.text, marginTop: 4 }}>
-              %{t.targetFat[0]}–{t.targetFat[1]}
+              {pct(`${t.targetFat[0]}–${t.targetFat[1]}`)}
             </Text>
           </View>
         </Row>

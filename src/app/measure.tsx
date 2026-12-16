@@ -4,7 +4,7 @@ import { Platform, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TopBar } from '../components/TopBar';
 import { Body, Button, Card, Field, Label, Row } from '../components/ui';
-import { tx } from '../i18n';
+import { pct, tx } from '../i18n';
 import { fatCategory, navyBodyFat, round } from '../lib/calc';
 import { useStore, type Measurement } from '../store/useStore';
 import { colors, fonts } from '../theme';
@@ -87,7 +87,7 @@ export default function Measure() {
         {bf ? (
           <Card tone="lime" style={{ marginTop: 14 }}>
             <Label color={colors.limeInk}>{n(v.bodyFat) ? tx('Girilen yağ oranı', 'Entered body fat') : tx('Hesaplanan yağ oranı (Navy)', 'Calculated body fat (Navy)')}</Label>
-            <Text style={{ fontFamily: fonts.display, fontSize: 40, color: colors.limeInk, letterSpacing: -1 }}>%{round(bf, 1)}</Text>
+            <Text style={{ fontFamily: fonts.display, fontSize: 40, color: colors.limeInk, letterSpacing: -1 }}>{pct(round(bf, 1))}</Text>
             <Text style={{ fontFamily: fonts.bodyBold, color: colors.limeInk }}>{fatCategory(profile.sex, bf).label}</Text>
           </Card>
         ) : null}
