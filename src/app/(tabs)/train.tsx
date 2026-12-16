@@ -65,8 +65,9 @@ export default function Train() {
 
       <Row gap={10} style={{ marginTop: 10 }}>
         {[
-          { l: tx('Hesaplayıcılar', 'Calculators'), s: tx('1RM, plaka, nabız', '1RM, plates, HR'), to: '/tools', c: colors.violet },
+          { l: tx('Hesapla', 'Calculate'), s: tx('1RM, plaka', '1RM, plates'), to: '/tools', c: colors.violet },
           { l: tx('Geçmiş', 'History'), s: tx(`${workouts.length} antrenman`, `${workouts.length} workouts`), to: '/history', c: colors.sky },
+          { l: tx('Zamanlayıcı', 'Timer'), s: 'Tabata, HIIT', to: '/timer', c: colors.amber },
         ].map((x) => (
           <Pressable
             key={x.to}
