@@ -33,6 +33,7 @@ export default function Nutrition() {
   const burned = useStore((s) => s.activities.filter((a) => a.date === key).reduce((a, x) => a + x.kcal, 0));
   const remaining = Math.round(targets.macros.kcal + burned - totals.kcal);
   const saveMeal = useStore((s) => s.saveMeal);
+  const shopCount = useStore((s) => s.shopping.filter((x) => !x.done).length);
   const addFoods = useStore((s) => s.addFoods);
   const prevKey = (() => {
     const d = new Date(date);
@@ -202,6 +203,18 @@ export default function Nutrition() {
             {(water / 1000).toFixed(2)} / {(targets.water / 1000).toFixed(1)} L
           </Body>
           <Body color={colors.muted}>{Math.round((water / targets.water) * 100)}%</Body>
+        </Row>
+      </Card>
+
+      <Card style={{ marginTop: 12 }} onPress={() => router.push('/shopping')}>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontFamily: fonts.bodyBold, color: colors.text }}>🛒 {tx('Alışveriş listesi', 'Shopping list')}</Text>
+            <Body color={colors.muted} style={{ fontSize: 12 }}>
+              {shopCount ? tx(`${shopCount} ürün alınacak`, `${shopCount} items to buy`) : tx('Öğünlerinden liste oluştur', 'Build a list from your meals')}
+            </Body>
+          </View>
+          <Text style={{ fontFamily: fonts.display, color: colors.accentText, fontSize: 20 }}>→</Text>
         </Row>
       </Card>
     </Screen>

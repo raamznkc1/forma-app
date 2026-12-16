@@ -104,6 +104,15 @@ export interface SavedMeal {
   items: { foodId: string; grams: number }[];
 }
 
+export interface ShoppingItem {
+  id: string;
+  name: string;
+  /** Besin veritabanından geldiyse */
+  foodId?: string;
+  grams?: number;
+  done: boolean;
+}
+
 export interface Fast {
   id: string;
   start: number;
@@ -169,6 +178,7 @@ interface State {
   water: Record<string, number>;
   /** Günlük adım sayısı (YYYY-MM-DD) */
   steps: Record<string, number>;
+  shopping: ShoppingItem[];
   photos: ProgressPhoto[];
   savedMeals: SavedMeal[];
   fasts: Fast[];
@@ -217,6 +227,11 @@ interface State {
   addWater: (date: string, ml: number) => void;
   /** mode 'set' sensörden gelen toplamı yazar, 'add' manuel ekler */
   setSteps: (date: string, n: number, mode?: 'set' | 'add' | 'max') => void;
+  /** Aynı besin zaten listedeyse gramajı toplanır */
+  addShopping: (items: { name: string; foodId?: string; grams?: number }[]) => void;
+  toggleShopping: (id: string) => void;
+  removeShopping: (id: string) => void;
+  clearShopping: (onlyDone: boolean) => void;
   resetAll: () => void;
 }
 
@@ -246,6 +261,7 @@ const initial = {
   favoriteFoods: [] as string[],
   water: {} as Record<string, number>,
   steps: {} as Record<string, number>,
+  shopping: [] as ShoppingItem[],
   photos: [] as ProgressPhoto[],
   savedMeals: [] as SavedMeal[],
   fasts: [] as Fast[],
@@ -353,6 +369,19 @@ export const useStore = create<State>()(
         })),
       addPhoto: (p) => set((s) => ({ photos: [...s.photos, { ...p, id: uid() }].sort((a, b) => a.date.localeCompare(b.date)) })),
       deletePhoto: (id) => set((s) => ({ photos: s.photos.filter((x) => x.id !== id) })),
+      addShopping: (items) =>
+        set((s) => {
+          const list = [...s.shopping];
+          for (const it of items) {
+            const i = it.foodId ? list.findIndex((x) => x.foodId === it.foodId && !x.done) : -1;
+            if (i >= 0) list[i] = { ...list[i], grams: (list[i].grams ?? 0) + (it.grams ?? 0) };
+            else list.push({ id: uid(), done: false, ...it });
+          }
+          return { shopping: list };
+        }),
+      toggleShopping: (id) => set((s) => ({ shopping: s.shopping.map((x) => (x.id === id ? { ...x, done: !x.done } : x)) })),
+      removeShopping: (id) => set((s) => ({ shopping: s.shopping.filter((x) => x.id !== id) })),
+      clearShopping: (onlyDone) => set((s) => ({ shopping: onlyDone ? s.shopping.filter((x) => !x.done) : [] })),
       setSteps: (date, n, mode = 'set') =>
         set((s) => {
           const cur = s.steps[date] ?? 0;
