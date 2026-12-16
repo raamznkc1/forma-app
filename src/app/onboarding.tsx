@@ -50,10 +50,13 @@ export default function Onboarding() {
   const canNext =
     step === 1 ? p.name.trim().length > 0 : step === 2 ? p.age > 10 && p.heightCm > 100 && p.weightKg > 30 : true;
 
-  const finish = () => {
+  const hasPrograms = useStore((s) => s.programs.length > 0);
+  const finish = (toBuilder = false) => {
     setProfile({ ...p, onboarded: true });
-    router.replace('/');
+    router.replace(toBuilder ? '/generator' : '/');
   };
+  const lastStep = step === STEPS - 1;
+  const offerBuilder = lastStep && !hasPrograms;
 
   const t = tdee(bmr(p.sex, p.weightKg, p.heightCm, p.age), p.activity);
   const m = macroTargets(t, p.weightKg, p.goal);
@@ -246,10 +249,23 @@ export default function Onboarding() {
         <Button
           style={{ flex: 1 }}
           disabled={!canNext}
-          title={step === 0 ? tx('Başla', 'Get started') : step === STEPS - 1 ? tx("FORMA'ya gir", 'Enter FORMA') : tx('Devam', 'Continue')}
-          onPress={() => (step === STEPS - 1 ? finish() : setStep(step + 1))}
+          title={
+            step === 0
+              ? tx('Başla', 'Get started')
+              : offerBuilder
+                ? tx('Programımı oluştur', 'Build my program')
+                : lastStep
+                  ? tx("FORMA'ya gir", 'Enter FORMA')
+                  : tx('Devam', 'Continue')
+          }
+          onPress={() => (lastStep ? finish(offerBuilder) : setStep(step + 1))}
         />
         </View>
+        {offerBuilder ? (
+          <Pressable onPress={() => finish(false)} hitSlop={10} style={{ marginTop: 12 }}>
+            <Text style={{ fontFamily: fonts.bodyBold, color: colors.muted, fontSize: 13 }}>{tx('Şimdilik geç, uygulamaya gir', 'Skip for now')}</Text>
+          </Pressable>
+        ) : null}
       </View>
     </View>
   );
