@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
+import { ActivityCalendar } from '../components/ActivityCalendar';
 import { TopBar } from '../components/TopBar';
 import { Body, Button, Card, Empty, Label, Row, Screen } from '../components/ui';
 import { exerciseById } from '../data/exercises';
@@ -70,6 +71,9 @@ export default function History() {
         <Empty title={tx('Henüz antrenman yok', 'No workouts yet')} sub={tx('İlk antrenmanını tamamla, burada görünsün.', 'Finish your first workout to see it here.')} />
       ) : (
         <View style={{ gap: 8 }}>
+          <Card style={{ marginBottom: 8 }}>
+            <ActivityCalendar workouts={workouts} />
+          </Card>
           {workouts.map((x) => (
             <Pressable key={x.id} onPress={() => router.setParams({ id: x.id })}>
               <Card style={{ paddingVertical: 14 }}>
