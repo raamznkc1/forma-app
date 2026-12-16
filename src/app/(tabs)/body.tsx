@@ -79,6 +79,39 @@ export default function BodyTab() {
   const leanMass = profile.weightKg * (1 - t.bodyFat / 100);
   const toTarget = profile.targetWeightKg ? round(profile.targetWeightKg - profile.weightKg, 1) : undefined;
 
+  // Hedefe ilerleme ve son 4 haftanın eğilimine göre tahmini tarih
+  const projection = useMemo(() => {
+    const target = profile.targetWeightKg;
+    if (!target) return null;
+    const ws = measurements.filter((m) => m.weight != null);
+    const start = ws[0]?.weight ?? profile.weightKg;
+    const total = target - start;
+    const progress = total === 0 ? 1 : Math.max(0, Math.min(1, (profile.weightKg - start) / total));
+    const since = Date.now() - 28 * 864e5;
+    const recent = ws.filter((m) => new Date(m.date).getTime() >= since);
+    let rate: number | null = null;
+    let eta: Date | null = null;
+    if (recent.length >= 2) {
+      const xs = recent.map((m) => new Date(m.date).getTime() / (7 * 864e5));
+      const ys = recent.map((m) => m.weight as number);
+      const span = xs[xs.length - 1] - xs[0];
+      if (span >= 1) {
+        const mx = xs.reduce((a, b) => a + b, 0) / xs.length;
+        const my = ys.reduce((a, b) => a + b, 0) / ys.length;
+        const num = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0);
+        const den = xs.reduce((a, x) => a + (x - mx) ** 2, 0);
+        const slope = den ? num / den : 0;
+        rate = round(slope, 2);
+        const remaining = target - profile.weightKg;
+        if (slope !== 0 && Math.sign(slope) === Math.sign(remaining)) {
+          const weeks = remaining / slope;
+          if (weeks < 260) eta = new Date(Date.now() + weeks * 7 * 864e5);
+        }
+      }
+    }
+    return { start, progress, rate, eta };
+  }, [measurements, profile.targetWeightKg, profile.weightKg]);
+
   return (
     <Screen>
       <Row style={{ justifyContent: 'space-between', marginTop: 12, alignItems: 'flex-end' }}>
@@ -119,6 +152,34 @@ export default function BodyTab() {
           </Card>
         </View>
       </Row>
+
+      {/* Goal projection */}
+      {projection ? (
+        <Card style={{ marginTop: 10 }}>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <Label>{tx('Hedef kilo', 'Goal weight')}</Label>
+            <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 13 }}>
+              {round(projection.start, 1)} → {profile.targetWeightKg} kg
+            </Text>
+          </Row>
+          <View style={{ height: 10, borderRadius: 5, backgroundColor: colors.surface3, marginTop: 12, overflow: 'hidden' }}>
+            <View style={{ width: `${Math.round(projection.progress * 100)}%`, height: '100%', backgroundColor: colors.lime, borderRadius: 5 }} />
+          </View>
+          <Row style={{ justifyContent: 'space-between', marginTop: 10 }}>
+            <Text style={{ fontFamily: fonts.display, color: colors.text, fontSize: 18 }}>{pct(Math.round(projection.progress * 100))}</Text>
+            <Text style={{ fontFamily: fonts.bodyMed, color: colors.muted, fontSize: 12, textAlign: 'right', flex: 1, marginLeft: 12 }}>
+              {projection.rate == null
+                ? tx('Tahmin için 2+ hafta kilo kaydı gir.', 'Log weight for 2+ weeks to get a forecast.')
+                : projection.eta
+                  ? tx(
+                      `Haftada ${projection.rate > 0 ? '+' : ''}${projection.rate} kg · tahmini ${fmtDate(projection.eta, { day: 'numeric', month: 'long' })}`,
+                      `${projection.rate > 0 ? '+' : ''}${projection.rate} kg/week · est. ${fmtDate(projection.eta, { day: 'numeric', month: 'long' })}`,
+                    )
+                  : tx(`Haftada ${projection.rate > 0 ? '+' : ''}${projection.rate} kg · trend hedefin tersine`, `${projection.rate > 0 ? '+' : ''}${projection.rate} kg/week · trending away from goal`)}
+            </Text>
+          </Row>
+        </Card>
+      ) : null}
 
       {/* Body fat */}
       <Card style={{ marginTop: 10 }}>
