@@ -15,6 +15,8 @@ export default function ExerciseDetail() {
   const raw = exerciseById(id);
   const workouts = useStore((s) => s.workouts);
   const [w, setW] = useState(320);
+  const isFav = useStore((s) => s.favoriteExercises.includes(id));
+  const toggleFav = useStore((s) => s.toggleFavoriteExercise);
 
   const history = useMemo(() => {
     const rows: { date: string; best: number; e1rm: number; reps: number }[] = [];
@@ -49,7 +51,24 @@ export default function ExerciseDetail() {
     .map((a) => a.x);
 
   return (
-    <Screen header={<TopBar title={pick(region)} />}>
+    <Screen
+      header={
+        <TopBar
+          title={pick(region)}
+          right={
+            <Pressable
+              hitSlop={10}
+              onPress={() => toggleFav(raw.id)}
+              accessibilityRole="button"
+              accessibilityLabel={tx('Favori', 'Favorite')}
+              style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}
+            >
+              <Text style={{ fontSize: 18, color: isFav ? colors.amber : colors.faint }}>{isFav ? '★' : '☆'}</Text>
+            </Pressable>
+          }
+        />
+      }
+    >
       <View style={{ marginTop: 8 }}>
         <Row gap={6}>
           {ex.places.map((p) => (

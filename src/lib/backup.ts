@@ -22,6 +22,7 @@ const DATA_KEYS = [
   'checkins',
   'habits',
   'habitLog',
+  'favoriteExercises',
 ] as const;
 
 export function buildBackup() {

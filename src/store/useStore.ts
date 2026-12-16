@@ -155,6 +155,8 @@ interface State {
   fasts: Fast[];
   checkins: Record<string, CheckIn>;
   habits: Habit[];
+  favoriteExercises: string[];
+  toggleFavoriteExercise: (id: string) => void;
   habitLog: Record<string, string[]>; // tarih -> tamamlanan alışkanlık id'leri
   addHabit: (name: string, emoji: string) => void;
   removeHabit: (id: string) => void;
@@ -224,6 +226,7 @@ const initial = {
   fasts: [] as Fast[],
   checkins: {} as Record<string, CheckIn>,
   habits: [] as Habit[],
+  favoriteExercises: [] as string[],
   habitLog: {} as Record<string, string[]>,
 };
 
@@ -300,6 +303,8 @@ export const useStore = create<State>()(
             : [...s.favoriteFoods, foodId],
         })),
 
+      toggleFavoriteExercise: (id) =>
+        set((s) => ({ favoriteExercises: s.favoriteExercises.includes(id) ? s.favoriteExercises.filter((x) => x !== id) : [...s.favoriteExercises, id] })),
       addHabit: (name, emoji) => set((s) => ({ habits: [...s.habits, { id: uid(), name, emoji }] })),
       removeHabit: (id) => set((s) => ({ habits: s.habits.filter((h) => h.id !== id) })),
       toggleHabit: (date, id) =>

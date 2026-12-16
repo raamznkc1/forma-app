@@ -3,6 +3,7 @@ import { Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-na
 import { EXERCISES, LEVEL_LABEL, REGIONS, type Exercise, type Place, type Region } from '../data/exercises';
 import { levelLabel, loc } from '../data/exercises.en';
 import { pick, tx } from '../i18n';
+import { useStore } from '../store/useStore';
 import { colors, fonts } from '../theme';
 import { IconCheck, IconPlus, IconSearch } from './icons';
 import { Chip, Row, Segmented, tap } from './ui';
@@ -33,16 +34,19 @@ export function ExerciseBrowser({
   const [q, setQ] = useState('');
   const [region, setRegion] = useState<Region | undefined>(initialRegion);
   const [place, setPlace] = useState<Place | 'all'>(initialPlace);
+  const favs = useStore((s) => s.favoriteExercises);
+  const [onlyFav, setOnlyFav] = useState(false);
 
   const list = useMemo(() => {
     const nq = norm(q.trim());
     return EXERCISES.map(loc).filter(
       (e) =>
+        (!onlyFav || favs.includes(e.id)) &&
         (!region || e.region === region) &&
         (place === 'all' || e.places.includes(place)) &&
         (!nq || norm(e.name).includes(nq) || norm(e.muscles).includes(nq) || norm(e.equipment).includes(nq)),
     );
-  }, [q, region, place]);
+  }, [q, region, place, onlyFav, favs]);
 
   return (
     <View>
@@ -88,6 +92,7 @@ export function ExerciseBrowser({
         style={{ marginTop: 12, marginHorizontal: -20 }}
         contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
       >
+        {favs.length ? <Chip label={`★ ${tx('Favoriler', 'Favorites')}`} active={onlyFav} onPress={() => setOnlyFav((v) => !v)} /> : null}
         <Chip label={tx('Tüm bölgeler', 'All regions')} active={!region} onPress={() => setRegion(undefined)} />
         {REGIONS.map((r) => (
           <Chip key={r.id} label={pick(r)} active={region === r.id} onPress={() => setRegion(r.id)} />
@@ -135,6 +140,7 @@ export function ExerciseBrowser({
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 15 }} numberOfLines={1}>
+                  {favs.includes(e.id) ? <Text style={{ color: colors.amber }}>★ </Text> : null}
                   {e.name}
                 </Text>
                 <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 12, marginTop: 2 }} numberOfLines={1}>
