@@ -76,6 +76,8 @@ export interface WorkoutEntry {
   exerciseId: string;
   sets: LoggedSet[];
   note?: string;
+  /** Sonraki hareketle süperset (aralarında dinlenme yok) */
+  supersetNext?: boolean;
 }
 
 export interface WorkoutLog {

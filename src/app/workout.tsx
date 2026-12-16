@@ -276,7 +276,16 @@ export default function Workout() {
           const ex = exerciseById(e.exerciseId);
           const prev = previous[e.exerciseId];
           return (
-            <View key={ei} style={{ marginBottom: 22 }}>
+            <View
+              key={ei}
+              style={{
+                marginBottom: e.supersetNext ? 8 : 22,
+                ...(e.supersetNext || entries[ei - 1]?.supersetNext ? { borderLeftWidth: 3, borderColor: colors.lime, paddingLeft: 12, marginLeft: -15 } : null),
+              }}
+            >
+              {entries[ei - 1]?.supersetNext ? null : e.supersetNext ? (
+                <Text style={{ fontFamily: fonts.bodyBold, color: colors.accentText, fontSize: 10, letterSpacing: 1.5, marginBottom: 6 }}>{tx('SÜPERSET', 'SUPERSET')}</Text>
+              ) : null}
               <Row style={{ justifyContent: 'space-between', marginBottom: 10 }}>
                 <Pressable style={{ flex: 1 }} onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: e.exerciseId } })}>
                   <Text style={{ fontFamily: fonts.displayAlt, fontSize: 19, color: colors.accentText }} numberOfLines={1}>
@@ -391,7 +400,8 @@ export default function Workout() {
                         tap();
                         const done = !s.done;
                         set(ei, si, { done });
-                        if (done) {
+                        // Süpersette ilk hareketten sonra dinlenme yok; çift tamamlanınca başlar
+                        if (done && !e.supersetNext) {
                           const r = restFor(e.exerciseId);
                           if (r > 0) {
                             setRestTotal(r);
@@ -432,6 +442,15 @@ export default function Workout() {
                     style={{ width: 60, height: 38, borderRadius: 12, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}
                   >
                     <Text style={{ fontFamily: fonts.bodyBold, color: colors.muted, fontSize: 13 }}>−</Text>
+                  </Pressable>
+                ) : null}
+                {ei < entries.length - 1 ? (
+                  <Pressable
+                    onPress={() => (tap(), update(entries.map((x, i) => (i === ei ? { ...x, supersetNext: !x.supersetNext } : x))))}
+                    accessibilityLabel={tx('Sonraki hareketle süperset yap', 'Superset with next exercise')}
+                    style={{ paddingHorizontal: 12, height: 38, borderRadius: 12, backgroundColor: e.supersetNext ? colors.lime : colors.surface, alignItems: 'center', justifyContent: 'center' }}
+                  >
+                    <Text style={{ fontFamily: fonts.bodyBold, color: e.supersetNext ? colors.limeInk : colors.muted, fontSize: 12 }}>⛓ {tx('Süperset', 'Superset')}</Text>
                   </Pressable>
                 ) : null}
               </Row>
