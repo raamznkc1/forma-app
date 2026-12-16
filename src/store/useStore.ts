@@ -107,6 +107,13 @@ export interface Fast {
   goalHours: number;
 }
 
+export interface CheckIn {
+  sleep: number; // saat
+  energy: number; // 1-5
+  soreness: number; // 1-5 (5 = çok ağrı)
+  mood?: number; // 1-5
+}
+
 export type Meal = 'kahvalti' | 'ogle' | 'aksam' | 'ara';
 
 export interface FoodEntry {
@@ -140,6 +147,8 @@ interface State {
   photos: ProgressPhoto[];
   savedMeals: SavedMeal[];
   fasts: Fast[];
+  checkins: Record<string, CheckIn>;
+  setCheckIn: (date: string, c: CheckIn) => void;
   startFast: (goalHours: number) => void;
   endFast: () => void;
   deleteFast: (id: string) => void;
@@ -202,6 +211,7 @@ const initial = {
   photos: [] as ProgressPhoto[],
   savedMeals: [] as SavedMeal[],
   fasts: [] as Fast[],
+  checkins: {} as Record<string, CheckIn>,
 };
 
 export const useStore = create<State>()(
@@ -277,6 +287,7 @@ export const useStore = create<State>()(
             : [...s.favoriteFoods, foodId],
         })),
 
+      setCheckIn: (date, c) => set((s) => ({ checkins: { ...s.checkins, [date]: c } })),
       startFast: (goalHours) =>
         set((s) => (s.fasts.some((f) => !f.end) ? {} : { fasts: [{ id: uid(), start: Date.now(), goalHours }, ...s.fasts] })),
       endFast: () => set((s) => ({ fasts: s.fasts.map((f) => (f.end ? f : { ...f, end: Date.now() })) })),

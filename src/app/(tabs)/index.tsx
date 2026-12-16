@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { IconDrop, IconFlame, IconPlus } from '../../components/icons';
+import { ReadinessCard } from '../../components/Readiness';
 import { Bar, Body, Button, Card, Label, Num, Ring, Row, Screen, SectionTitle, tap } from '../../components/ui';
 import { exerciseById } from '../../data/exercises';
 import { loc } from '../../data/exercises.en';
@@ -155,6 +156,11 @@ export default function Today() {
         })}
       </Row>
 
+      {/* Readiness */}
+      <View style={{ marginTop: 10 }}>
+        <ReadinessCard />
+      </View>
+
       {/* Next workout */}
       <SectionTitle title={tx('Sıradaki antrenman', 'Up next')} action={tx('Programlar', 'Programs')} onAction={() => router.push('/train')} />
       {program && nextDay ? (
@@ -165,7 +171,7 @@ export default function Today() {
               {nextDay.name}
             </Text>
             <Text style={{ fontFamily: fonts.bodyMed, color: colors.limeInk, marginTop: 4 }}>
-              {nextDay.exercises.length} {tx('hareket', 'exercises')} · {nextDay.exercises.reduce((a, e) => a + e.sets, 0)} set
+              {nextDay.exercises.length} {tx('hareket', 'exercises')} · {nextDay.exercises.reduce((a, e) => a + e.sets, 0)} {tx('set', 'sets')}
             </Text>
           </View>
           <View style={{ padding: 16, gap: 6 }}>

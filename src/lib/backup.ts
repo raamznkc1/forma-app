@@ -19,6 +19,7 @@ const DATA_KEYS = [
   'photos',
   'savedMeals',
   'fasts',
+  'checkins',
 ] as const;
 
 export function buildBackup() {
