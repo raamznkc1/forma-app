@@ -10,6 +10,7 @@ import { exerciseById } from '../data/exercises';
 import { loc } from '../data/exercises.en';
 import { tx, fmtNum } from '../i18n';
 import { oneRepMax, round } from '../lib/calc';
+import { cancelScheduled, scheduleRestDone } from '../lib/reminders';
 import { workoutVolume } from '../lib/hooks';
 import { useStore, type WorkoutEntry, type WorkoutLog } from '../store/useStore';
 import { colors, fonts } from '../theme';
@@ -56,6 +57,21 @@ export default function Workout() {
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, []);
+
+  // Dinlenme bitişi için yerel bildirim; süre değişince yeniden planlanır
+  useEffect(() => {
+    if (!restEnd) return;
+    let id: string | null = null;
+    let cancelled = false;
+    scheduleRestDone((restEnd - Date.now()) / 1000).then((x) => {
+      if (cancelled) cancelScheduled(x);
+      else id = x;
+    });
+    return () => {
+      cancelled = true;
+      cancelScheduled(id);
+    };
+  }, [restEnd]);
 
   const restLeft = restEnd ? Math.max(0, Math.round((restEnd - now) / 1000)) : 0;
   useEffect(() => {

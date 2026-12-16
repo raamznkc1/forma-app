@@ -38,6 +38,15 @@ export async function ensurePermission() {
   return req.granted;
 }
 
+async function ensureChannel() {
+  if (Platform.OS !== 'android') return;
+  await Notifications.setNotificationChannelAsync('reminders', {
+    name: tx('Hatırlatıcılar', 'Reminders'),
+    // eslint-disable-next-line import/namespace -- re-exported via export *
+    importance: Notifications.AndroidImportance.DEFAULT,
+  });
+}
+
 export async function applyReminders(r: ReminderSettings) {
   if (!remindersSupported) return;
   await Notifications.cancelAllScheduledNotificationsAsync();
@@ -45,13 +54,7 @@ export async function applyReminders(r: ReminderSettings) {
   if (!any) return;
   if (!(await ensurePermission())) return;
 
-  if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync('reminders', {
-      name: tx('Hatırlatıcılar', 'Reminders'),
-      // eslint-disable-next-line import/namespace -- re-exported via export *
-      importance: Notifications.AndroidImportance.DEFAULT,
-    });
-  }
+  await ensureChannel();
 
   const W = Notifications.SchedulableTriggerInputTypes.WEEKLY;
   const D = Notifications.SchedulableTriggerInputTypes.DAILY;
@@ -86,4 +89,25 @@ export async function applyReminders(r: ReminderSettings) {
       trigger: { type: W, weekday: toExpoWeekday(r.weighIn.day), hour: r.weighIn.hour, minute: 0, channelId: 'reminders' },
     });
   }
+}
+
+/** Dinlenme bitince bildirim (telefon kilitliyken de duyulsun). İzin yoksa sessizce geçer. */
+export async function scheduleRestDone(seconds: number): Promise<string | null> {
+  if (!remindersSupported || seconds < 5) return null;
+  try {
+    const perm = await Notifications.getPermissionsAsync();
+    if (!perm.granted) return null;
+    await ensureChannel();
+    return await Notifications.scheduleNotificationAsync({
+      content: { title: tx('Dinlenme bitti ⏱', 'Rest is over ⏱'), body: tx('Sıradaki sete geç!', 'Time for your next set!') },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: Math.round(seconds), channelId: 'reminders' },
+    });
+  } catch {
+    return null;
+  }
+}
+
+export function cancelScheduled(id: string | null) {
+  if (!remindersSupported || !id) return;
+  Notifications.cancelScheduledNotificationAsync(id).catch(() => {});
 }
