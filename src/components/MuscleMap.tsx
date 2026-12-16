@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
 import Svg, { Circle, Ellipse, G, Rect } from 'react-native-svg';
 import { exerciseById, type Region } from '../data/exercises';
 import { tx } from '../i18n';
@@ -127,8 +127,60 @@ const NAMES: Record<Muscle, [string, string]> = {
   calves: ['Baldır', 'Calves'],
 };
 
+/** Haftalık etkili set aralıkları (büyük kaslar 10-20, küçükler 6-14) */
+const RANGE: Record<Muscle, [number, number]> = {
+  chest: [10, 20],
+  back: [10, 20],
+  quads: [10, 20],
+  hamstrings: [8, 16],
+  glutes: [8, 16],
+  shoulders: [8, 18],
+  biceps: [6, 14],
+  triceps: [6, 14],
+  forearms: [4, 10],
+  abs: [6, 14],
+  traps: [4, 12],
+  calves: [6, 14],
+};
+
+function VolumeTable({ load }: { load: Partial<Record<Muscle, number>> }) {
+  return (
+    <View style={{ marginTop: 16, gap: 8 }}>
+      {(Object.keys(NAMES) as Muscle[]).map((m) => {
+        const v = load[m] ?? 0;
+        const [lo, hi] = RANGE[m];
+        const max = hi * 1.3;
+        const status = v < lo ? 'low' : v > hi ? 'high' : 'ok';
+        const col = status === 'ok' ? colors.lime : status === 'high' ? colors.coral : colors.amber;
+        return (
+          <View key={m}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
+              <Text style={{ fontFamily: fonts.bodyMed, fontSize: 12, color: colors.text }}>{tx(NAMES[m][0], NAMES[m][1])}</Text>
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 11, color: status === 'ok' ? colors.accentText : col }}>
+                {v < 1 && v > 0 ? v.toFixed(1) : Math.round(v)} / {lo}-{hi}
+              </Text>
+            </View>
+            <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.surface3, overflow: 'hidden' }}>
+              {/* hedef bandı */}
+              <View style={{ position: 'absolute', left: `${(lo / max) * 100}%`, width: `${((hi - lo) / max) * 100}%`, top: 0, bottom: 0, backgroundColor: colors.line }} />
+              <View style={{ width: `${Math.min(100, (v / max) * 100)}%`, height: '100%', borderRadius: 4, backgroundColor: col }} />
+            </View>
+          </View>
+        );
+      })}
+      <Text style={{ fontFamily: fonts.body, fontSize: 11, color: colors.faint, marginTop: 4 }}>
+        {tx(
+          'Son 7 gün. Gri bant önerilen haftalık set aralığı; bileşik hareketler yardımcı kaslara kısmi set sayar.',
+          'Last 7 days. The grey band is the suggested weekly set range; compound lifts count partial sets for helper muscles.',
+        )}
+      </Text>
+    </View>
+  );
+}
+
 export function MuscleMap({ workouts }: { workouts: WorkoutLog[] }) {
   const load = useMuscleLoad(workouts);
+  const [detail, setDetail] = useState(false);
   const top = (Object.entries(load) as [Muscle, number][]).sort((a, b) => b[1] - a[1]);
   const untouched = (Object.keys(NAMES) as Muscle[]).filter((m) => !load[m]);
 
@@ -161,6 +213,14 @@ export function MuscleMap({ workouts }: { workouts: WorkoutLog[] }) {
           {tx('Bu hafta çalışmadığın:', 'Not trained this week:')} {untouched.map((m) => tx(NAMES[m][0], NAMES[m][1])).join(', ')}
         </Text>
       ) : null}
+      {top.length ? (
+        <Pressable onPress={() => setDetail((d) => !d)} style={{ alignSelf: 'center', marginTop: 12, paddingHorizontal: 14, paddingVertical: 7, borderRadius: 12, backgroundColor: colors.surface2 }}>
+          <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: colors.text }}>
+            {detail ? tx('Gizle ▲', 'Hide ▲') : tx('Haftalık set hedefleri ▼', 'Weekly set targets ▼')}
+          </Text>
+        </Pressable>
+      ) : null}
+      {detail ? <VolumeTable load={load} /> : null}
       {!top.length ? (
         <Text style={{ fontFamily: fonts.body, fontSize: 13, color: colors.muted, textAlign: 'center', marginTop: 12 }}>
           {tx('Antrenman yaptıkça çalışan kasların burada parlayacak.', 'Muscles you train will light up here.')}
