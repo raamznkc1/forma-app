@@ -206,6 +206,18 @@ export default function Nutrition() {
         </Row>
       </Card>
 
+      <Card tone="lime" style={{ marginTop: 12 }} onPress={() => router.push('/meal-plan')}>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontFamily: fonts.displayAlt, color: colors.limeInk, fontSize: 16 }}>{tx('Bugün ne yesem?', 'What should I eat?')}</Text>
+            <Text style={{ fontFamily: fonts.body, color: colors.limeInk, fontSize: 12, marginTop: 2 }}>
+              {tx('Hedeflerine uygun günlük plan oluştur', 'Generate a day that fits your targets')}
+            </Text>
+          </View>
+          <Text style={{ fontFamily: fonts.display, color: colors.limeInk, fontSize: 20 }}>→</Text>
+        </Row>
+      </Card>
+
       <Card style={{ marginTop: 12 }} onPress={() => router.push('/shopping')}>
         <Row style={{ justifyContent: 'space-between' }}>
           <View style={{ flex: 1 }}>
