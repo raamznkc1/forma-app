@@ -1,0 +1,266 @@
+import { router } from 'expo-router';
+import { Pressable, Text, View } from 'react-native';
+import { IconDrop, IconFlame, IconPlus } from '../../components/icons';
+import { Bar, Body, Button, Card, Label, Num, Ring, Row, Screen, SectionTitle, tap } from '../../components/ui';
+import { exerciseById } from '../../data/exercises';
+import { loc } from '../../data/exercises.en';
+import { fmtDate, greeting, tx, WEEKDAYS_SHORT } from '../../i18n';
+import { useDayTotals, useStreak, useTargets } from '../../lib/hooks';
+import { tipOfDay } from '../../lib/tips';
+import { todayKey, useStore } from '../../store/useStore';
+import { colors, fonts } from '../../theme';
+
+export default function Today() {
+  const profile = useStore((s) => s.profile);
+  const programs = useStore((s) => s.programs);
+  const activeProgramId = useStore((s) => s.activeProgramId);
+  const workouts = useStore((s) => s.workouts);
+  const water = useStore((s) => s.water[todayKey()] ?? 0);
+  const addWater = useStore((s) => s.addWater);
+  const startWorkout = useStore((s) => s.startWorkout);
+  const activeWorkout = useStore((s) => s.activeWorkout);
+  const targets = useTargets();
+  const totals = useDayTotals();
+  const streak = useStreak();
+
+  const program = programs.find((p) => p.id === activeProgramId) ?? programs[0];
+  // Sıradaki gün: bu programla yapılan son antrenmandan sonraki gün
+  const lastForProgram = workouts.find((w) => w.programId === program?.id);
+  const lastIdx = program ? program.days.findIndex((d) => d.id === lastForProgram?.dayId) : -1;
+  const nextDay = program ? program.days[(lastIdx + 1) % Math.max(1, program.days.length)] : undefined;
+
+  const remaining = Math.round(targets.macros.kcal - totals.kcal);
+  const todayIdx = (new Date().getDay() + 6) % 7;
+
+  const beginNext = () => {
+    if (!program || !nextDay) return;
+    if (!activeWorkout) {
+      startWorkout({
+        title: `${program.name} · ${nextDay.name}`,
+        programId: program.id,
+        dayId: nextDay.id,
+        entries: nextDay.exercises.map((e) => ({
+          exerciseId: e.exerciseId,
+          sets: Array.from({ length: e.sets }).map(() => ({ reps: parseInt(e.reps) || 10, weight: 0, done: false })),
+        })),
+      });
+    }
+    router.push('/workout');
+  };
+
+  return (
+    <Screen>
+      {/* Header */}
+      <Row style={{ justifyContent: 'space-between', marginTop: 12 }}>
+        <View>
+          <Label>{fmtDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}</Label>
+          <Text style={{ fontFamily: fonts.display, fontSize: 34, color: colors.text, letterSpacing: -1, marginTop: 4 }}>
+            {greeting()},{'\n'}
+            <Text style={{ color: colors.accentText }}>{profile.name || tx('sporcu', 'athlete')}</Text>
+          </Text>
+        </View>
+        <View style={{ alignItems: 'center' }}>
+          <View
+            style={{
+              width: 56,
+              height: 56,
+              borderRadius: 28,
+              backgroundColor: colors.surface,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <IconFlame color={streak.weekStreak > 0 ? colors.coral : colors.faint} filled={streak.weekStreak > 0} size={26} />
+          </View>
+          <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 12, marginTop: 4 }}>
+            {streak.weekStreak} {tx('hafta', 'wk')}
+          </Text>
+        </View>
+      </Row>
+
+      {activeWorkout ? (
+        <Card tone="coral" style={{ marginTop: 20 }} onPress={() => router.push('/workout')}>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <View style={{ flex: 1 }}>
+              <Label color={colors.limeInk}>{tx('Devam eden antrenman', 'Workout in progress')}</Label>
+              <Text style={{ fontFamily: fonts.displayAlt, fontSize: 18, color: colors.limeInk, marginTop: 4 }} numberOfLines={1}>
+                {activeWorkout.title}
+              </Text>
+            </View>
+            <Text style={{ fontFamily: fonts.display, fontSize: 22, color: colors.limeInk }}>→</Text>
+          </Row>
+        </Card>
+      ) : null}
+
+      {/* Calorie hero */}
+      <Card style={{ marginTop: 20, padding: 22 }} onPress={() => router.push('/nutrition')}>
+        <Row gap={20}>
+          <Ring size={140} stroke={14} progress={totals.kcal / targets.macros.kcal}>
+            <Text style={{ fontFamily: fonts.display, fontSize: 30, color: colors.text, letterSpacing: -1 }}>
+              {Math.abs(remaining)}
+            </Text>
+            <Text style={{ fontFamily: fonts.bodyMed, fontSize: 11, color: colors.muted }}>
+              {remaining >= 0 ? tx('kcal kaldı', 'kcal left') : tx('kcal fazla', 'kcal over')}
+            </Text>
+          </Ring>
+          <View style={{ flex: 1, gap: 12 }}>
+            {[
+              { l: tx('Protein', 'Protein'), v: totals.protein, t: targets.macros.protein, c: colors.protein },
+              { l: tx('Karbonhidrat', 'Carbs'), v: totals.carbs, t: targets.macros.carbs, c: colors.carbs },
+              { l: tx('Yağ', 'Fat'), v: totals.fat, t: targets.macros.fat, c: colors.fat },
+            ].map((m) => (
+              <View key={m.l}>
+                <Row style={{ justifyContent: 'space-between', marginBottom: 5 }}>
+                  <Text style={{ fontFamily: fonts.bodyMed, color: colors.text, fontSize: 13 }}>{m.l}</Text>
+                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.muted, fontSize: 12 }}>
+                    {Math.round(m.v)}/{m.t}g
+                  </Text>
+                </Row>
+                <Bar progress={m.v / m.t} color={m.c} height={6} />
+              </View>
+            ))}
+          </View>
+        </Row>
+      </Card>
+
+      {/* Week strip */}
+      <SectionTitle
+        title={tx(`Bu hafta · ${streak.thisWeekCount}/${targets.frequency.days} antrenman`, `This week · ${streak.thisWeekCount}/${targets.frequency.days} workouts`)}
+      />
+      <Row gap={6}>
+        {WEEKDAYS_SHORT().map((d, i) => {
+          const done = streak.daysDone.has(i);
+          const isToday = i === todayIdx;
+          return (
+            <View
+              key={i}
+              style={{
+                flex: 1,
+                height: 64,
+                borderRadius: 18,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: done ? colors.lime : colors.surface,
+                borderWidth: isToday ? 1.5 : 0,
+                borderColor: colors.text,
+              }}
+            >
+              <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: done ? colors.limeInk : colors.muted }}>{d}</Text>
+              <Text style={{ fontSize: 14, marginTop: 2, color: done ? colors.limeInk : colors.faint }}>{done ? '●' : '○'}</Text>
+            </View>
+          );
+        })}
+      </Row>
+
+      {/* Next workout */}
+      <SectionTitle title={tx('Sıradaki antrenman', 'Up next')} action={tx('Programlar', 'Programs')} onAction={() => router.push('/train')} />
+      {program && nextDay ? (
+        <Card style={{ padding: 0, overflow: 'hidden' }}>
+          <View style={{ padding: 20, backgroundColor: program.color }}>
+            <Label color={colors.limeInk}>{program.name}</Label>
+            <Text style={{ fontFamily: fonts.display, fontSize: 32, color: colors.limeInk, letterSpacing: -1, marginTop: 4, textTransform: 'uppercase' }}>
+              {nextDay.name}
+            </Text>
+            <Text style={{ fontFamily: fonts.bodyMed, color: colors.limeInk, marginTop: 4 }}>
+              {nextDay.exercises.length} {tx('hareket', 'exercises')} · {nextDay.exercises.reduce((a, e) => a + e.sets, 0)} set
+            </Text>
+          </View>
+          <View style={{ padding: 16, gap: 6 }}>
+            {nextDay.exercises.slice(0, 4).map((e, i) => {
+              const ex = exerciseById(e.exerciseId);
+              return (
+                <Row key={i} style={{ justifyContent: 'space-between' }}>
+                  <Body numberOfLines={1} style={{ flex: 1 }}>
+                    {ex ? loc(ex).name : e.exerciseId}
+                  </Body>
+                  <Body color={colors.muted}>
+                    {e.sets} × {e.reps}
+                  </Body>
+                </Row>
+              );
+            })}
+            {nextDay.exercises.length > 4 ? (
+              <Body color={colors.muted}>+{nextDay.exercises.length - 4} {tx('daha', 'more')}</Body>
+            ) : null}
+            <Button title={activeWorkout ? tx('Antrenmana dön', 'Resume workout') : tx('Antrenmanı başlat', 'Start workout')} onPress={beginNext} style={{ marginTop: 10 }} />
+          </View>
+        </Card>
+      ) : (
+        <Card tone="outline" onPress={() => router.push('/program/new')} style={{ borderStyle: 'dashed', alignItems: 'center', paddingVertical: 28 }}>
+          <Text style={{ fontFamily: fonts.displayAlt, color: colors.text, fontSize: 18 }}>{tx('İlk programını oluştur', 'Create your first program')}</Text>
+          <Body color={colors.muted} style={{ marginTop: 4, textAlign: 'center' }}>
+            {tx('Hazır şablonlardan seç ya da sıfırdan kur', 'Pick a template or build from scratch')}
+          </Body>
+        </Card>
+      )}
+
+      {/* Water */}
+      <SectionTitle title={tx('Su', 'Water')} />
+      <Card>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <View>
+            <Num>
+              {(water / 1000).toFixed(2)}
+              <Text style={{ fontSize: 16, color: colors.muted }}> / {(targets.water / 1000).toFixed(1)} L</Text>
+            </Num>
+          </View>
+          <Row gap={8}>
+            <Pressable
+              onPress={() => (tap(), addWater(todayKey(), -250))}
+              style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}
+            >
+              <Text style={{ color: colors.text, fontSize: 22 }}>−</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => (tap(), addWater(todayKey(), 250))}
+              style={{ height: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.sky, flexDirection: 'row', alignItems: 'center', gap: 6 }}
+            >
+              <IconPlus color={colors.limeInk} size={16} />
+              <Text style={{ fontFamily: fonts.bodyBold, color: colors.limeInk }}>250 ml</Text>
+            </Pressable>
+          </Row>
+        </Row>
+        <Row gap={4} style={{ marginTop: 14 }}>
+          {Array.from({ length: Math.ceil(targets.water / 250) }).map((_, i) => (
+            <View key={i} style={{ flex: 1, alignItems: 'center' }}>
+              <IconDrop size={18} color={i < water / 250 ? colors.sky : colors.surface3} filled={i < water / 250} />
+            </View>
+          ))}
+        </Row>
+      </Card>
+
+      {/* Quick actions */}
+      <SectionTitle title={tx('Hızlı ekle', 'Quick add')} />
+      <Row gap={10}>
+        {[
+          { l: tx('Öğün', 'Meal'), c: colors.amber, to: '/food-add' },
+          { l: tx('Ölçüm', 'Measure'), c: colors.violet, to: '/measure' },
+          { l: tx('Hareketler', 'Exercises'), c: colors.sky, to: '/library' },
+        ].map((a) => (
+          <Pressable
+            key={a.l}
+            onPress={() => (tap(), router.push(a.to as any))}
+            style={({ pressed }) => ({
+              flex: 1,
+              height: 92,
+              borderRadius: 22,
+              backgroundColor: a.c,
+              padding: 14,
+              justifyContent: 'space-between',
+              transform: [{ scale: pressed ? 0.96 : 1 }],
+            })}
+          >
+            <IconPlus color={colors.limeInk} size={20} />
+            <Text style={{ fontFamily: fonts.displayAlt, color: colors.limeInk, fontSize: 15 }}>{a.l}</Text>
+          </Pressable>
+        ))}
+      </Row>
+
+      {/* Tip */}
+      <SectionTitle title={tx('Günün ipucu', 'Tip of the day')} />
+      <Card tone="outline">
+        <Body style={{ fontSize: 16, lineHeight: 23 }}>{tipOfDay()}</Body>
+      </Card>
+    </Screen>
+  );
+}

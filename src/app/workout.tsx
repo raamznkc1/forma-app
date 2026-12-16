@@ -1,0 +1,382 @@
+import * as Haptics from 'expo-haptics';
+import { router } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
+import { Alert, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ExerciseBrowser } from '../components/ExerciseBrowser';
+import { IconCheck, IconClose, IconPlus, IconTimer } from '../components/icons';
+import { Body, Button, Card, Label, Row, tap } from '../components/ui';
+import { exerciseById } from '../data/exercises';
+import { loc } from '../data/exercises.en';
+import { tx } from '../i18n';
+import { oneRepMax, round } from '../lib/calc';
+import { workoutVolume } from '../lib/hooks';
+import { useStore, type WorkoutEntry, type WorkoutLog } from '../store/useStore';
+import { colors, fonts } from '../theme';
+
+const fmt = (s: number) => {
+  const m = Math.floor(s / 60);
+  const ss = s % 60;
+  const h = Math.floor(m / 60);
+  return h > 0 ? `${h}:${String(m % 60).padStart(2, '0')}:${String(ss).padStart(2, '0')}` : `${m}:${String(ss).padStart(2, '0')}`;
+};
+
+const ask = (title: string, msg: string, yes: string, onYes: () => void) => {
+  if (Platform.OS === 'web') {
+    if (window.confirm(`${title}\n${msg}`)) onYes();
+    return;
+  }
+  Alert.alert(title, msg, [
+    { text: tx('Vazgeç', 'Cancel'), style: 'cancel' },
+    { text: yes, style: 'destructive', onPress: onYes },
+  ]);
+};
+
+export default function Workout() {
+  const insets = useSafeAreaInsets();
+  const active = useStore((s) => s.activeWorkout);
+  const workouts = useStore((s) => s.workouts);
+  const programs = useStore((s) => s.programs);
+  const update = useStore((s) => s.updateActiveWorkout);
+  const finish = useStore((s) => s.finishWorkout);
+  const cancel = useStore((s) => s.cancelWorkout);
+  const defaultRest = useStore((s) => s.settings.restTimerSec);
+
+  const [now, setNow] = useState(Date.now());
+  const [restEnd, setRestEnd] = useState<number | null>(null);
+  const [restTotal, setRestTotal] = useState(90);
+  const [picker, setPicker] = useState(false);
+  const [summary, setSummary] = useState<{ log: WorkoutLog; prs: string[] } | null>(null);
+
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  const restLeft = restEnd ? Math.max(0, Math.round((restEnd - now) / 1000)) : 0;
+  useEffect(() => {
+    if (restEnd && restLeft === 0) {
+      setRestEnd(null);
+      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    }
+  }, [restLeft, restEnd]);
+
+  const restFor = (exerciseId: string) => {
+    const day = programs.find((p) => p.id === active?.programId)?.days.find((d) => d.id === active?.dayId);
+    return day?.exercises.find((e) => e.exerciseId === exerciseId)?.restSec ?? defaultRest;
+  };
+
+  /** her hareket için son seanstaki setler */
+  const previous = useMemo(() => {
+    const map: Record<string, { reps: number; weight: number }[]> = {};
+    for (const w of workouts) for (const e of w.entries) if (!map[e.exerciseId]) map[e.exerciseId] = e.sets;
+    return map;
+  }, [workouts]);
+
+  const bestE1rm = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const w of workouts)
+      for (const e of w.entries)
+        for (const s of e.sets) map[e.exerciseId] = Math.max(map[e.exerciseId] ?? 0, oneRepMax(s.weight, s.reps));
+    return map;
+  }, [workouts]);
+
+  if (summary) {
+    const vol = workoutVolume(summary.log.entries);
+    const sets = summary.log.entries.reduce((a, e) => a + e.sets.length, 0);
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.lime, paddingTop: insets.top + 40, paddingHorizontal: 24 }}>
+        <View style={{ maxWidth: 560, width: '100%', alignSelf: 'center', flex: 1 }}>
+          <Text style={{ fontFamily: fonts.bodyBold, color: colors.limeInk, letterSpacing: 2, fontSize: 12 }}>
+            {tx('ANTRENMAN TAMAMLANDI', 'WORKOUT COMPLETE')}
+          </Text>
+          <Text style={{ fontFamily: fonts.display, color: colors.limeInk, fontSize: 64, lineHeight: 62, letterSpacing: -3, marginTop: 12 }}>
+            {tx('HARİKA\nİŞ!', 'GREAT\nWORK!')}
+          </Text>
+          <Row gap={10} style={{ marginTop: 32 }}>
+            {[
+              [tx('Süre', 'Time'), fmt(summary.log.durationSec)],
+              [tx('Hacim', 'Volume'), `${Math.round(vol).toLocaleString()} kg`],
+              ['Set', String(sets)],
+            ].map(([l, v]) => (
+              <View key={l} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.08)', borderRadius: 18, padding: 14 }}>
+                <Text style={{ fontFamily: fonts.bodyBold, color: colors.limeInk, fontSize: 11, opacity: 0.7 }}>{l}</Text>
+                <Text style={{ fontFamily: fonts.display, color: colors.limeInk, fontSize: 20, marginTop: 4 }}>{v}</Text>
+              </View>
+            ))}
+          </Row>
+          {summary.prs.length > 0 ? (
+            <View style={{ marginTop: 20, backgroundColor: colors.limeInk, borderRadius: 22, padding: 18 }}>
+              <Text style={{ fontFamily: fonts.bodyBold, color: colors.lime, letterSpacing: 1.5, fontSize: 11 }}>
+                🏆 {tx('YENİ REKORLAR', 'NEW RECORDS')}
+              </Text>
+              {summary.prs.map((p) => (
+                <Text key={p} style={{ fontFamily: fonts.bodyBold, color: '#F3EFE6', fontSize: 15, marginTop: 8 }}>
+                  {p}
+                </Text>
+              ))}
+            </View>
+          ) : null}
+          <View style={{ flex: 1 }} />
+          <Pressable
+            onPress={() => router.back()}
+            style={{ height: 56, borderRadius: 28, backgroundColor: colors.limeInk, alignItems: 'center', justifyContent: 'center', marginBottom: insets.bottom + 24 }}
+          >
+            <Text style={{ fontFamily: fonts.bodyBold, color: colors.lime, fontSize: 16 }}>{tx('Kapat', 'Close')}</Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
+
+  if (!active) {
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+        <Body color={colors.muted}>{tx('Aktif antrenman yok.', 'No active workout.')}</Body>
+        <Button title={tx('Geri dön', 'Go back')} onPress={() => router.back()} style={{ marginTop: 16 }} />
+      </View>
+    );
+  }
+
+  const entries = active.entries;
+  const set = (ei: number, si: number, patch: Partial<WorkoutEntry['sets'][0]>) =>
+    update(entries.map((e, i) => (i === ei ? { ...e, sets: e.sets.map((s, j) => (j === si ? { ...s, ...patch } : s)) } : e)));
+
+  const elapsed = Math.round((now - active.startedAt) / 1000);
+  const doneSets = entries.reduce((a, e) => a + e.sets.filter((s) => s.done).length, 0);
+  const totalSets = entries.reduce((a, e) => a + e.sets.length, 0);
+
+  const doFinish = () => {
+    const prs: string[] = [];
+    for (const e of entries) {
+      const best = Math.max(0, ...e.sets.filter((s) => s.done && s.weight > 0).map((s) => oneRepMax(s.weight, s.reps)));
+      if (best > 0 && best > (bestE1rm[e.exerciseId] ?? 0) && previous[e.exerciseId]) {
+        const ex = exerciseById(e.exerciseId);
+        prs.push(`${ex ? loc(ex).name : e.exerciseId} · ${round(best, 1)} kg 1RM`);
+      }
+    }
+    const log = finish();
+    if (log) setSummary({ log, prs });
+    else router.back();
+  };
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: insets.top }}>
+      {/* Header */}
+      <View style={{ paddingHorizontal: 20, paddingVertical: 12, maxWidth: 760, width: '100%', alignSelf: 'center' }}>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <Pressable
+            onPress={() => router.back()}
+            style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}
+          >
+            <Text style={{ color: colors.text, fontSize: 18 }}>⌄</Text>
+          </Pressable>
+          <Text style={{ fontFamily: fonts.display, fontSize: 28, color: colors.text, letterSpacing: -1 }}>{fmt(elapsed)}</Text>
+          <Button small title={tx('Bitir', 'Finish')} onPress={() => ask(tx('Antrenmanı bitir', 'Finish workout'), tx(`${doneSets}/${totalSets} set tamamlandı.`, `${doneSets}/${totalSets} sets completed.`), tx('Bitir', 'Finish'), doFinish)} />
+        </Row>
+        <Text style={{ fontFamily: fonts.displayAlt, color: colors.muted, fontSize: 14, marginTop: 10 }} numberOfLines={1}>
+          {active.title}
+        </Text>
+        <View style={{ height: 4, borderRadius: 2, backgroundColor: colors.surface3, marginTop: 10, overflow: 'hidden' }}>
+          <View style={{ height: '100%', width: `${totalSets ? (doneSets / totalSets) * 100 : 0}%`, backgroundColor: colors.lime }} />
+        </View>
+      </View>
+
+      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 200, maxWidth: 760, width: '100%', alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
+        {entries.length === 0 ? (
+          <Card tone="outline" style={{ alignItems: 'center', paddingVertical: 32, borderStyle: 'dashed' }}>
+            <Body color={colors.muted}>{tx('Hareket ekleyerek başla', 'Add an exercise to begin')}</Body>
+          </Card>
+        ) : null}
+
+        {entries.map((e, ei) => {
+          const ex = exerciseById(e.exerciseId);
+          const prev = previous[e.exerciseId];
+          return (
+            <View key={ei} style={{ marginBottom: 22 }}>
+              <Row style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+                <Pressable style={{ flex: 1 }} onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: e.exerciseId } })}>
+                  <Text style={{ fontFamily: fonts.displayAlt, fontSize: 19, color: colors.accentText }} numberOfLines={1}>
+                    {ex ? loc(ex).name : e.exerciseId}
+                  </Text>
+                </Pressable>
+                <Pressable hitSlop={8} onPress={() => update(entries.filter((_, i) => i !== ei))}>
+                  <IconClose color={colors.faint} size={18} />
+                </Pressable>
+              </Row>
+
+              <Row style={{ paddingHorizontal: 4, marginBottom: 6 }}>
+                <Label style={{ width: 34, fontSize: 9 }}>Set</Label>
+                <Label style={{ flex: 1, fontSize: 9 }}>{tx('Önceki', 'Previous')}</Label>
+                <Label style={{ width: 76, fontSize: 9, textAlign: 'center' }}>kg</Label>
+                <Label style={{ width: 64, fontSize: 9, textAlign: 'center' }}>{tx('Tekrar', 'Reps')}</Label>
+                <View style={{ width: 44 }} />
+              </Row>
+
+              {e.sets.map((s, si) => {
+                const p = prev?.[si];
+                return (
+                  <Row
+                    key={si}
+                    style={{
+                      backgroundColor: s.done ? (colors.bg === '#0A0A0B' ? '#1B2410' : '#E8F7C8') : colors.surface,
+                      borderRadius: 14,
+                      paddingHorizontal: 4,
+                      height: 50,
+                      marginBottom: 6,
+                    }}
+                  >
+                    <Text style={{ width: 34, textAlign: 'center', fontFamily: fonts.display, color: colors.text }}>{si + 1}</Text>
+                    <Pressable style={{ flex: 1 }} onPress={() => p && set(ei, si, { weight: p.weight, reps: p.reps })}>
+                      <Text style={{ fontFamily: fonts.body, color: colors.muted, fontSize: 13 }}>{p ? `${p.weight} × ${p.reps}` : '—'}</Text>
+                    </Pressable>
+                    <TextInput
+                      keyboardType="decimal-pad"
+                      selectTextOnFocus
+                      value={s.weight ? String(s.weight) : ''}
+                      placeholder={p ? String(p.weight) : '0'}
+                      placeholderTextColor={colors.faint}
+                      onChangeText={(v) => set(ei, si, { weight: parseFloat(v.replace(',', '.')) || 0 })}
+                      style={[
+                        { width: 68, marginHorizontal: 4, height: 36, borderRadius: 10, backgroundColor: colors.surface2, color: colors.text, textAlign: 'center', fontFamily: fonts.bodyBold, fontSize: 15 },
+                        Platform.OS === 'web' && ({ outlineStyle: 'none' } as any),
+                      ]}
+                    />
+                    <TextInput
+                      keyboardType="number-pad"
+                      selectTextOnFocus
+                      value={s.reps ? String(s.reps) : ''}
+                      placeholder={p ? String(p.reps) : '0'}
+                      placeholderTextColor={colors.faint}
+                      onChangeText={(v) => set(ei, si, { reps: parseInt(v) || 0 })}
+                      style={[
+                        { width: 56, marginHorizontal: 4, height: 36, borderRadius: 10, backgroundColor: colors.surface2, color: colors.text, textAlign: 'center', fontFamily: fonts.bodyBold, fontSize: 15 },
+                        Platform.OS === 'web' && ({ outlineStyle: 'none' } as any),
+                      ]}
+                    />
+                    <Pressable
+                      onPress={() => {
+                        tap();
+                        const done = !s.done;
+                        set(ei, si, { done });
+                        if (done) {
+                          const r = restFor(e.exerciseId);
+                          if (r > 0) {
+                            setRestTotal(r);
+                            setRestEnd(Date.now() + r * 1000);
+                          }
+                        }
+                      }}
+                      style={{
+                        width: 36,
+                        height: 36,
+                        borderRadius: 10,
+                        marginLeft: 4,
+                        backgroundColor: s.done ? colors.lime : colors.surface3,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <IconCheck color={s.done ? colors.limeInk : colors.muted} size={16} />
+                    </Pressable>
+                  </Row>
+                );
+              })}
+
+              <Row gap={8} style={{ marginTop: 2 }}>
+                <Pressable
+                  onPress={() => {
+                    tap();
+                    const last = e.sets[e.sets.length - 1];
+                    update(entries.map((x, i) => (i === ei ? { ...x, sets: [...x.sets, { reps: last?.reps ?? 10, weight: last?.weight ?? 0, done: false }] } : x)));
+                  }}
+                  style={{ flex: 1, height: 38, borderRadius: 12, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}
+                >
+                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 13 }}>+ {tx('Set ekle', 'Add set')}</Text>
+                </Pressable>
+                {e.sets.length > 1 ? (
+                  <Pressable
+                    onPress={() => update(entries.map((x, i) => (i === ei ? { ...x, sets: x.sets.slice(0, -1) } : x)))}
+                    style={{ width: 60, height: 38, borderRadius: 12, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}
+                  >
+                    <Text style={{ fontFamily: fonts.bodyBold, color: colors.muted, fontSize: 13 }}>−</Text>
+                  </Pressable>
+                ) : null}
+              </Row>
+            </View>
+          );
+        })}
+
+        <Button variant="ghost" title={tx('Hareket ekle', 'Add exercise')} icon="+" onPress={() => setPicker(true)} />
+        <Button
+          variant="danger"
+          title={tx('Antrenmanı iptal et', 'Discard workout')}
+          style={{ marginTop: 12 }}
+          onPress={() =>
+            ask(tx('İptal et', 'Discard'), tx('Bu antrenman kaydedilmeyecek.', 'This workout will not be saved.'), tx('İptal et', 'Discard'), () => {
+              cancel();
+              router.back();
+            })
+          }
+        />
+      </ScrollView>
+
+      {/* Rest timer */}
+      {restEnd ? (
+        <View style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 16, alignItems: 'center' }}>
+          <View
+            style={{
+              width: '100%',
+              maxWidth: 520,
+              backgroundColor: colors.text,
+              borderRadius: 26,
+              padding: 16,
+              overflow: 'hidden',
+            }}
+          >
+            <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${(restLeft / restTotal) * 100}%`, backgroundColor: colors.lime, opacity: 0.9 }} />
+            <Row style={{ justifyContent: 'space-between' }}>
+              <Row gap={10}>
+                <IconTimer color={colors.bg} size={22} />
+                <View>
+                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.bg, fontSize: 11, letterSpacing: 1.2 }}>{tx('DİNLENME', 'REST')}</Text>
+                  <Text style={{ fontFamily: fonts.display, color: colors.bg, fontSize: 28 }}>{fmt(restLeft)}</Text>
+                </View>
+              </Row>
+              <Row gap={6}>
+                <Pressable onPress={() => setRestEnd((r) => (r ? r - 15000 : r))} style={{ paddingHorizontal: 12, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.12)', justifyContent: 'center' }}>
+                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.bg }}>−15</Text>
+                </Pressable>
+                <Pressable onPress={() => { setRestTotal((t) => t + 15); setRestEnd((r) => (r ? r + 15000 : r)); }} style={{ paddingHorizontal: 12, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.12)', justifyContent: 'center' }}>
+                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.bg }}>+15</Text>
+                </Pressable>
+                <Pressable onPress={() => setRestEnd(null)} style={{ paddingHorizontal: 12, height: 36, borderRadius: 18, backgroundColor: colors.bg, justifyContent: 'center' }}>
+                  <Text style={{ fontFamily: fonts.bodyBold, color: colors.text }}>{tx('Geç', 'Skip')}</Text>
+                </Pressable>
+              </Row>
+            </Row>
+          </View>
+        </View>
+      ) : null}
+
+      <Modal visible={picker} animationType="slide" onRequestClose={() => setPicker(false)} presentationStyle="pageSheet">
+        <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: Platform.OS === 'ios' ? 12 : insets.top }}>
+          <Row style={{ justifyContent: 'space-between', paddingHorizontal: 20, height: 56 }}>
+            <Text style={{ fontFamily: fonts.displayAlt, color: colors.text, fontSize: 18 }}>{tx('Hareket ekle', 'Add exercise')}</Text>
+            <Button small title={tx('Tamam', 'Done')} onPress={() => setPicker(false)} />
+          </Row>
+          <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60, maxWidth: 760, width: '100%', alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
+            <ExerciseBrowser
+              mode="pick"
+              selectedIds={entries.map((e) => e.exerciseId)}
+              onSelect={(ex) => {
+                if (entries.some((e) => e.exerciseId === ex.id)) return;
+                update([...entries, { exerciseId: ex.id, sets: [0, 1, 2].map(() => ({ reps: 10, weight: 0, done: false })) }]);
+              }}
+            />
+          </ScrollView>
+        </View>
+      </Modal>
+    </View>
+  );
+}

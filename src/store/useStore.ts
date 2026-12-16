@@ -1,0 +1,246 @@
+﻿import AsyncStorage from '@react-native-async-storage/async-storage';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import type { Food } from '../data/foods';
+import type { Activity, Experience, Goal, Sex } from '../lib/calc';
+import type { Place } from '../data/exercises';
+
+export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+export const todayKey = (d = new Date()) => {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
+
+export interface Profile {
+  name: string;
+  sex: Sex;
+  age: number;
+  heightCm: number;
+  weightKg: number;
+  activity: Activity;
+  goal: Goal;
+  experience: Experience;
+  place: Place;
+  targetWeightKg?: number;
+  onboarded: boolean;
+}
+
+export interface Measurement {
+  id: string;
+  date: string; // ISO
+  weight?: number;
+  neck?: number;
+  chest?: number;
+  waist?: number;
+  hip?: number;
+  arm?: number;
+  thigh?: number;
+  calf?: number;
+  bodyFat?: number;
+  note?: string;
+}
+
+export interface ProgramExercise {
+  exerciseId: string;
+  sets: number;
+  reps: string;
+  restSec: number;
+}
+
+export interface ProgramDay {
+  id: string;
+  name: string;
+  exercises: ProgramExercise[];
+}
+
+export interface Program {
+  id: string;
+  name: string;
+  color: string;
+  days: ProgramDay[];
+  createdAt: string;
+}
+
+export interface LoggedSet {
+  reps: number;
+  weight: number;
+  done: boolean;
+}
+
+export interface WorkoutEntry {
+  exerciseId: string;
+  sets: LoggedSet[];
+}
+
+export interface WorkoutLog {
+  id: string;
+  date: string; // ISO
+  title: string;
+  programId?: string;
+  dayId?: string;
+  entries: WorkoutEntry[];
+  durationSec: number;
+}
+
+export type Meal = 'kahvalti' | 'ogle' | 'aksam' | 'ara';
+
+export interface FoodEntry {
+  id: string;
+  foodId: string;
+  meal: Meal;
+  grams: number;
+}
+
+export interface Settings {
+  theme: 'system' | 'dark' | 'light';
+  lang: 'tr' | 'en';
+  units: 'metric';
+  restTimerSec: number;
+}
+
+interface State {
+  settings: Settings;
+  setSettings: (s: Partial<Settings>) => void;
+  profile: Profile;
+  measurements: Measurement[];
+  programs: Program[];
+  activeProgramId?: string;
+  workouts: WorkoutLog[];
+  activeWorkout?: WorkoutLog & { startedAt: number };
+  foodLog: Record<string, FoodEntry[]>;
+  customFoods: Food[];
+  favoriteFoods: string[];
+  water: Record<string, number>;
+
+  setProfile: (p: Partial<Profile>) => void;
+  addMeasurement: (m: Omit<Measurement, 'id'>) => void;
+  deleteMeasurement: (id: string) => void;
+
+  saveProgram: (p: Program) => void;
+  deleteProgram: (id: string) => void;
+  setActiveProgram: (id?: string) => void;
+
+  startWorkout: (w: Omit<WorkoutLog, 'id' | 'date' | 'durationSec'>) => void;
+  updateActiveWorkout: (entries: WorkoutEntry[]) => void;
+  finishWorkout: () => WorkoutLog | undefined;
+  cancelWorkout: () => void;
+  deleteWorkout: (id: string) => void;
+
+  addFood: (date: string, e: Omit<FoodEntry, 'id'>) => void;
+  removeFood: (date: string, id: string) => void;
+  addCustomFood: (f: Omit<Food, 'id' | 'custom'>) => string;
+  toggleFavorite: (foodId: string) => void;
+
+  addWater: (date: string, ml: number) => void;
+  resetAll: () => void;
+}
+
+const defaultProfile: Profile = {
+  name: '',
+  sex: 'male',
+  age: 25,
+  heightCm: 175,
+  weightKg: 75,
+  activity: 'moderate',
+  goal: 'recomp',
+  experience: 'beginner',
+  place: 'gym',
+  onboarded: false,
+};
+
+const initial = {
+  settings: { theme: 'dark', lang: 'tr', units: 'metric', restTimerSec: 90 } as Settings,
+  profile: defaultProfile,
+  measurements: [] as Measurement[],
+  programs: [] as Program[],
+  activeProgramId: undefined as string | undefined,
+  workouts: [] as WorkoutLog[],
+  activeWorkout: undefined,
+  foodLog: {} as Record<string, FoodEntry[]>,
+  customFoods: [] as Food[],
+  favoriteFoods: [] as string[],
+  water: {} as Record<string, number>,
+};
+
+export const useStore = create<State>()(
+  persist(
+    (set, get) => ({
+      ...initial,
+
+      setSettings: (x) => set((s) => ({ settings: { ...s.settings, ...x } })),
+      setProfile: (p) => set((s) => ({ profile: { ...s.profile, ...p } })),
+
+      addMeasurement: (m) =>
+        set((s) => {
+          const next = [...s.measurements, { ...m, id: uid() }].sort((a, b) => a.date.localeCompare(b.date));
+          const latestWeight = [...next].reverse().find((x) => x.weight)?.weight;
+          return {
+            measurements: next,
+            profile: latestWeight ? { ...s.profile, weightKg: latestWeight } : s.profile,
+          };
+        }),
+      deleteMeasurement: (id) => set((s) => ({ measurements: s.measurements.filter((m) => m.id !== id) })),
+
+      saveProgram: (p) =>
+        set((s) => {
+          const exists = s.programs.some((x) => x.id === p.id);
+          return {
+            programs: exists ? s.programs.map((x) => (x.id === p.id ? p : x)) : [...s.programs, p],
+            activeProgramId: s.activeProgramId ?? p.id,
+          };
+        }),
+      deleteProgram: (id) =>
+        set((s) => ({
+          programs: s.programs.filter((p) => p.id !== id),
+          activeProgramId: s.activeProgramId === id ? undefined : s.activeProgramId,
+        })),
+      setActiveProgram: (id) => set({ activeProgramId: id }),
+
+      startWorkout: (w) =>
+        set({ activeWorkout: { ...w, id: uid(), date: new Date().toISOString(), durationSec: 0, startedAt: Date.now() } }),
+      updateActiveWorkout: (entries) =>
+        set((s) => (s.activeWorkout ? { activeWorkout: { ...s.activeWorkout, entries } } : {})),
+      finishWorkout: () => {
+        const a = get().activeWorkout;
+        if (!a) return undefined;
+        const { startedAt, ...rest } = a;
+        const log: WorkoutLog = {
+          ...rest,
+          durationSec: Math.round((Date.now() - startedAt) / 1000),
+          entries: rest.entries
+            .map((e) => ({ ...e, sets: e.sets.filter((x) => x.done) }))
+            .filter((e) => e.sets.length > 0),
+        };
+        set((s) => ({ workouts: [log, ...s.workouts], activeWorkout: undefined }));
+        return log;
+      },
+      cancelWorkout: () => set({ activeWorkout: undefined }),
+      deleteWorkout: (id) => set((s) => ({ workouts: s.workouts.filter((w) => w.id !== id) })),
+
+      addFood: (date, e) =>
+        set((s) => ({ foodLog: { ...s.foodLog, [date]: [...(s.foodLog[date] ?? []), { ...e, id: uid() }] } })),
+      removeFood: (date, id) =>
+        set((s) => ({ foodLog: { ...s.foodLog, [date]: (s.foodLog[date] ?? []).filter((x) => x.id !== id) } })),
+      addCustomFood: (f) => {
+        const id = 'c-' + uid();
+        set((s) => ({ customFoods: [...s.customFoods, { ...f, id, custom: true }] }));
+        return id;
+      },
+      toggleFavorite: (foodId) =>
+        set((s) => ({
+          favoriteFoods: s.favoriteFoods.includes(foodId)
+            ? s.favoriteFoods.filter((x) => x !== foodId)
+            : [...s.favoriteFoods, foodId],
+        })),
+
+      addWater: (date, ml) => set((s) => ({ water: { ...s.water, [date]: Math.max(0, (s.water[date] ?? 0) + ml) } })),
+      resetAll: () => set((s) => ({ ...initial, settings: s.settings })),
+    }),
+    {
+      name: 'forma-store-v1',
+      storage: createJSONStorage(() => AsyncStorage),
+    },
+  ),
+);

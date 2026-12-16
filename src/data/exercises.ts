@@ -1,4 +1,4 @@
-export type Region =
+﻿export type Region =
   | 'gogus'
   | 'sirt'
   | 'omuz'
@@ -27,17 +27,17 @@ export interface Exercise {
   scheme: string;
 }
 
-export const REGIONS: { id: Region; label: string; emoji: string }[] = [
-  { id: 'gogus', label: 'Göğüs', emoji: '◆' },
-  { id: 'sirt', label: 'Sırt', emoji: '▲' },
-  { id: 'omuz', label: 'Omuz', emoji: '●' },
-  { id: 'biceps', label: 'Biceps', emoji: '◗' },
-  { id: 'triceps', label: 'Triceps', emoji: '◖' },
-  { id: 'bacak', label: 'Bacak', emoji: '▮' },
-  { id: 'kalca', label: 'Kalça', emoji: '◉' },
-  { id: 'karin', label: 'Karın', emoji: '▦' },
-  { id: 'kardiyo', label: 'Kardiyo', emoji: '♥' },
-  { id: 'tumvucut', label: 'Tüm Vücut', emoji: '✦' },
+export const REGIONS: { id: Region; label: string; labelEn: string; emoji: string }[] = [
+  { id: 'gogus', label: 'Göğüs', labelEn: 'Chest', emoji: '◆' },
+  { id: 'sirt', label: 'Sırt', labelEn: 'Back', emoji: '▲' },
+  { id: 'omuz', label: 'Omuz', labelEn: 'Shoulders', emoji: '●' },
+  { id: 'biceps', label: 'Biceps', labelEn: 'Biceps', emoji: '◗' },
+  { id: 'triceps', label: 'Triceps', labelEn: 'Triceps', emoji: '◖' },
+  { id: 'bacak', label: 'Bacak', labelEn: 'Legs', emoji: '▮' },
+  { id: 'kalca', label: 'Kalça', labelEn: 'Glutes', emoji: '◉' },
+  { id: 'karin', label: 'Karın', labelEn: 'Core', emoji: '▦' },
+  { id: 'kardiyo', label: 'Kardiyo', labelEn: 'Cardio', emoji: '♥' },
+  { id: 'tumvucut', label: 'Tüm Vücut', labelEn: 'Full Body', emoji: '✦' },
 ];
 
 export const LEVEL_LABEL: Record<Level, string> = {
