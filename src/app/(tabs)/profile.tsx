@@ -224,6 +224,19 @@ export default function ProfileTab() {
         </Row>
       </Card>
 
+      <SectionTitle title={tx('Öğren', 'Learn')} />
+      <Card onPress={() => router.push('/guide')}>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontFamily: fonts.bodyBold, color: colors.text }}>{tx('Rehber', 'Guide')}</Text>
+            <Body color={colors.muted} style={{ fontSize: 12 }}>
+              {tx('Yağ yakımı, kas kazanımı, protein, uyku…', 'Fat loss, muscle gain, protein, sleep…')}
+            </Body>
+          </View>
+          <Text style={{ fontFamily: fonts.display, color: colors.accentText, fontSize: 20 }}>→</Text>
+        </Row>
+      </Card>
+
       <SectionTitle title={tx('Bildirimler', 'Notifications')} />
       <Card onPress={() => router.push('/reminders')}>
         <Row style={{ justifyContent: 'space-between' }}>

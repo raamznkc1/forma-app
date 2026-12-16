@@ -316,7 +316,7 @@ export default function Today() {
       </Card>
 
       {/* Tip */}
-      <SectionTitle title={tx('Günün ipucu', 'Tip of the day')} />
+      <SectionTitle title={tx('Günün ipucu', 'Tip of the day')} action={tx('Rehber', 'Guide')} onAction={() => router.push('/guide')} />
       <Card tone="outline">
         <Body style={{ fontSize: 16, lineHeight: 23 }}>{tipOfDay()}</Body>
       </Card>
