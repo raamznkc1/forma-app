@@ -160,6 +160,8 @@ export interface Settings {
   /** Günlük adım hedefi */
   stepGoal?: number;
   theme: 'system' | 'dark' | 'light';
+  /** Vurgu rengi (ACCENTS anahtarı) */
+  accent?: string;
   lang: 'tr' | 'en';
   units: 'metric';
   restTimerSec: number;

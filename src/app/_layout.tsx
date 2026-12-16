@@ -13,7 +13,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { applyLang } from '../i18n';
 import { setupPwa } from '../lib/pwa';
 import { useStore } from '../store/useStore';
-import { applyTheme, colors } from '../theme';
+import { applyTheme, colors, type Accent } from '../theme';
 
 function useHydrated() {
   const [h, setH] = useState(useStore.persist.hasHydrated());
@@ -39,7 +39,7 @@ export default function RootLayout() {
   const mode = settings.theme === 'system' ? (system === 'light' ? 'light' : 'dark') : settings.theme;
 
   // Tema & dil render sırasında senkron uygulanır, böylece ilk karede doğru renkler kullanılır
-  applyTheme(mode);
+  applyTheme(mode, (settings.accent ?? 'lime') as Accent);
   applyLang(settings.lang);
   setupPwa();
 
@@ -55,7 +55,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
       <Stack
-        key={`${mode}-${settings.lang}`}
+        key={`${mode}-${settings.lang}-${settings.accent ?? 'lime'}`}
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: colors.bg },

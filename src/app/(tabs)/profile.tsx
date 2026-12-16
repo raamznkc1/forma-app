@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Platform, Pressable, ScrollView, Text, View } from 'react-native';
-import { Body, Button, Card, Chip, Display, Field, Label, Row, Screen, SectionTitle, Segmented, Stepper } from '../../components/ui';
+import { Body, Button, Card, Chip, Display, Field, Label, Row, Screen, SectionTitle, Segmented, Stepper, tap } from '../../components/ui';
 import { pick, tx } from '../../i18n';
 import { ACTIVITIES, EXPERIENCES, GOALS } from '../../lib/calc';
 import { useTargets, workoutVolume } from '../../lib/hooks';
@@ -9,7 +9,7 @@ import { exportBackup, importBackup } from '../../lib/backup';
 import { exportCsv } from '../../lib/csv';
 import { useAchievements } from '../../lib/useAchievements';
 import { useStore } from '../../store/useStore';
-import { colors, fonts } from '../../theme';
+import { ACCENTS, colors, fonts, type Accent } from '../../theme';
 
 export default function ProfileTab() {
   const profile = useStore((s) => s.profile);
@@ -202,6 +202,35 @@ export default function ProfileTab() {
             value={settings.theme}
             onChange={(v) => setSettings({ theme: v })}
           />
+        </View>
+        <View>
+          <Label style={{ marginBottom: 8, fontSize: 10 }}>{tx('Vurgu rengi', 'Accent color')}</Label>
+          <Row gap={10}>
+            {(Object.keys(ACCENTS) as Accent[]).map((k) => {
+              const on = (settings.accent ?? 'lime') === k;
+              return (
+                <Pressable
+                  key={k}
+                  onPress={() => (tap(), setSettings({ accent: k }))}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: on }}
+                  accessibilityLabel={k}
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 20,
+                    backgroundColor: ACCENTS[k][0],
+                    borderWidth: on ? 3 : 0,
+                    borderColor: colors.text,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  {on ? <Text style={{ color: colors.limeInk, fontFamily: fonts.bodyBold }}>✓</Text> : null}
+                </Pressable>
+              );
+            })}
+          </Row>
         </View>
         <View>
           <Label style={{ marginBottom: 8, fontSize: 10 }}>{tx('Dil', 'Language')}</Label>

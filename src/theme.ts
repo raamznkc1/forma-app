@@ -51,6 +51,18 @@ const light: typeof dark = {
   tabBar: 'rgba(255,255,255,0.97)',
 };
 
+/** Kişisel vurgu renkleri: [ana renk, koyu temada yazı, açık temada yazı, koyu "tamam" zemini, açık "tamam" zemini] */
+export const ACCENTS = {
+  lime: ['#C6FF2E', '#C6FF2E', '#3F6A00', '#1B2410', '#E8F7C8'],
+  mint: ['#3DF5B0', '#3DF5B0', '#00704A', '#0F2A20', '#D2F7E8'],
+  sky: ['#6CD0FF', '#6CD0FF', '#0B6A9E', '#0F2230', '#D6EEFB'],
+  violet: ['#B79CFF', '#B79CFF', '#5B3FC4', '#1E1830', '#E7DFFC'],
+  pink: ['#FF8AD0', '#FF8AD0', '#A0286A', '#2C1524', '#FBDDEE'],
+  amber: ['#FFC23D', '#FFC23D', '#8A5E00', '#2A2010', '#FBEBC4'],
+} as const;
+export type Accent = keyof typeof ACCENTS;
+let accent: Accent = 'lime';
+
 /** Aktif palet. Tema değişince yerinde güncellenir; kök bileşen yeniden mount edilir. */
 export const colors = { ...dark };
 export let themeMode: ThemeMode = 'dark';
@@ -61,10 +73,13 @@ export const onPaletteChange = (fn: () => void) => {
   return () => listeners.delete(fn);
 };
 
-export function applyTheme(mode: ThemeMode) {
-  if (mode === themeMode) return;
+export function applyTheme(mode: ThemeMode, nextAccent: Accent = accent) {
+  if (mode === themeMode && nextAccent === accent) return;
   themeMode = mode;
-  Object.assign(colors, mode === 'dark' ? dark : light);
+  accent = ACCENTS[nextAccent] ? nextAccent : 'lime';
+  const a = ACCENTS[accent];
+  const dk = mode === 'dark';
+  Object.assign(colors, dk ? dark : light, { lime: a[0], accentText: dk ? a[1] : a[2], doneBg: dk ? a[3] : a[4] });
   listeners.forEach((l) => l());
 }
 
