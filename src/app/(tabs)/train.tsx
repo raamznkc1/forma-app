@@ -194,7 +194,7 @@ export default function Train() {
       </View>
 
       {/* History */}
-      <SectionTitle title={tx('Geçmiş', 'History')} action={workouts.length ? tx('Tümü', 'All') : undefined} onAction={() => router.push('/history')} />
+      <SectionTitle title={tx('Geçmiş', 'History')} action={workouts.length ? tx('Rekorlar', 'Records') : undefined} onAction={() => router.push('/records')} />
       {workouts.length === 0 ? (
         <Body color={colors.muted}>{tx('Henüz kayıtlı antrenman yok.', 'No workouts logged yet.')}</Body>
       ) : (
