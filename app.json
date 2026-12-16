@@ -52,7 +52,8 @@
           "photosPermission": "FORMA, ilerleme fotoğraflarını seçmek için galerine erişir.",
           "cameraPermission": "FORMA, ilerleme fotoğrafı ve barkod için kameranı kullanır."
         }
-      ]
+      ],
+      "expo-notifications"
     ],
     "scheme": "forma",
     "backgroundColor": "#0A0A0B"

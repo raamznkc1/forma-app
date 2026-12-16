@@ -220,6 +220,19 @@ export default function ProfileTab() {
         </Row>
       </Card>
 
+      <SectionTitle title={tx('Bildirimler', 'Notifications')} />
+      <Card onPress={() => router.push('/reminders')}>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontFamily: fonts.bodyBold, color: colors.text }}>{tx('Hatırlatıcılar', 'Reminders')}</Text>
+            <Body color={colors.muted} style={{ fontSize: 12 }}>
+              {tx('Antrenman, su ve haftalık ölçüm', 'Workout, water and weekly check-in')}
+            </Body>
+          </View>
+          <Text style={{ fontFamily: fonts.display, color: colors.accentText, fontSize: 20 }}>→</Text>
+        </Row>
+      </Card>
+
       <SectionTitle title={tx('Veri', 'Data')} />
       <View style={{ gap: 10 }}>
         <Button variant="dark" title={tx('Verilerimi dışa aktar (JSON)', 'Export my data (JSON)')} onPress={exportData} />

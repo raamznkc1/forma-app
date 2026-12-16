@@ -4,6 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import type { Food } from '../data/foods';
 import type { Activity, Experience, Goal, Sex } from '../lib/calc';
 import type { Place } from '../data/exercises';
+import { DEFAULT_REMINDERS, type ReminderSettings } from '../lib/reminders';
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 export const todayKey = (d = new Date()) => {
@@ -102,6 +103,7 @@ export interface FoodEntry {
 }
 
 export interface Settings {
+  reminders: ReminderSettings;
   theme: 'system' | 'dark' | 'light';
   lang: 'tr' | 'en';
   units: 'metric';
@@ -164,7 +166,7 @@ const defaultProfile: Profile = {
 };
 
 const initial = {
-  settings: { theme: 'dark', lang: 'tr', units: 'metric', restTimerSec: 90 } as Settings,
+  settings: { theme: 'dark', lang: 'tr', units: 'metric', restTimerSec: 90, reminders: DEFAULT_REMINDERS } as Settings,
   profile: defaultProfile,
   measurements: [] as Measurement[],
   programs: [] as Program[],
@@ -258,6 +260,15 @@ export const useStore = create<State>()(
     }),
     {
       name: 'forma-store-v1',
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<State>;
+        return {
+          ...current,
+          ...p,
+          settings: { ...current.settings, ...(p.settings ?? {}), reminders: { ...DEFAULT_REMINDERS, ...(p.settings?.reminders ?? {}) } },
+          profile: { ...current.profile, ...(p.profile ?? {}) },
+        };
+      },
       storage: createJSONStorage(() => AsyncStorage),
     },
   ),
