@@ -51,6 +51,18 @@ export default function Train() {
         </Body>
       </Card>
 
+      <Card tone="lime" style={{ marginTop: 10 }} onPress={() => router.push('/generator')}>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontFamily: fonts.display, color: colors.limeInk, fontSize: 20 }}>{tx('Bana program yap', 'Build my program')}</Text>
+            <Body color={colors.limeInk} style={{ fontSize: 13, marginTop: 2 }}>
+              {tx('Hedef, gün ve süreye göre otomatik plan', 'Auto plan from goal, days and time')}
+            </Body>
+          </View>
+          <Text style={{ fontFamily: fonts.display, color: colors.limeInk, fontSize: 26 }}>✦</Text>
+        </Row>
+      </Card>
+
       <Row gap={10} style={{ marginTop: 10 }}>
         {[
           { l: tx('Hesaplayıcılar', 'Calculators'), s: tx('1RM, plaka, nabız', '1RM, plates, HR'), to: '/tools', c: colors.violet },
