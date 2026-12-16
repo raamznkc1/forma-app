@@ -16,6 +16,8 @@ export default function History() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const workouts = useStore((s) => s.workouts);
   const deleteWorkout = useStore((s) => s.deleteWorkout);
+  const startWorkout = useStore((s) => s.startWorkout);
+  const activeWorkout = useStore((s) => s.activeWorkout);
   const w = id ? workouts.find((x) => x.id === id) : undefined;
 
   if (w) {
@@ -40,6 +42,11 @@ export default function History() {
             return (
               <Card key={i}>
                 <Text style={{ fontFamily: fonts.bodyBold, color: colors.accentText, fontSize: 16 }}>{ex ? loc(ex).name : e.exerciseId}</Text>
+                {e.note ? (
+                  <Body color={colors.muted} style={{ fontSize: 13, fontStyle: 'italic', marginTop: 2 }}>
+                    “{e.note}”
+                  </Body>
+                ) : null}
                 {e.sets.map((s, j) => (
                   <Row key={j} style={{ justifyContent: 'space-between', marginTop: 6 }}>
                     <Body color={colors.muted}>Set {j + 1}</Body>
@@ -53,9 +60,27 @@ export default function History() {
           })}
         </View>
         <Button
+          title={activeWorkout ? tx('Devam eden antrenmana dön', 'Back to current workout') : tx('Bu antrenmanı tekrarla', 'Repeat this workout')}
+          style={{ marginTop: 20 }}
+          onPress={() => {
+            if (!activeWorkout) {
+              startWorkout({
+                title: w.title,
+                programId: w.programId,
+                entries: w.entries.map((e) => ({
+                  exerciseId: e.exerciseId,
+                  supersetNext: e.supersetNext,
+                  sets: e.sets.map((s) => ({ weight: s.weight, reps: s.reps, done: false })),
+                })),
+              });
+            }
+            router.push('/workout');
+          }}
+        />
+        <Button
           variant="danger"
           title={tx('Kaydı sil', 'Delete entry')}
-          style={{ marginTop: 20 }}
+          style={{ marginTop: 10 }}
           onPress={() => {
             deleteWorkout(w.id);
             goBack();
