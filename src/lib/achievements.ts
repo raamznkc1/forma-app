@@ -18,6 +18,12 @@ interface Input {
   waterGoalDays: number;
   weekStreak: number;
   programs: number;
+  fastsHit: number;
+  photos: number;
+  habitBest: number;
+  activityKcal: number;
+  checkins: number;
+  recipes: number;
 }
 
 const step = (v: number, goal: number) => Math.min(1, v / goal);
@@ -47,6 +53,12 @@ export function computeAchievements(i: Input): Achievement[] {
     { id: 'food7', icon: '◐', title: tx('Bilinçli Beslenme', 'Mindful Eater'), desc: tx('7 gün besin kaydı tut', 'Log food for 7 days'), progress: step(i.foodDays, 7), value: `${Math.min(i.foodDays, 7)}/7` },
     { id: 'food30', icon: '●', title: tx('Makro Ustası', 'Macro Master'), desc: tx('30 gün besin kaydı tut', 'Log food for 30 days'), progress: step(i.foodDays, 30), value: `${Math.min(i.foodDays, 30)}/30` },
     { id: 'water', icon: '💧', title: tx('Su Gibi', 'Hydrated'), desc: tx('7 gün su hedefine ulaş', 'Hit your water goal 7 days'), progress: step(i.waterGoalDays, 7), value: `${Math.min(i.waterGoalDays, 7)}/7` },
+    { id: 'faster', icon: '◔', title: tx('Sabırlı', 'Patient'), desc: tx('5 orucu hedefine ulaştır', 'Complete 5 fasts'), progress: step(i.fastsHit, 5), value: `${Math.min(i.fastsHit, 5)}/5` },
+    { id: 'photo', icon: '◧', title: tx('Önce / Sonra', 'Before / After'), desc: tx('3 ilerleme fotoğrafı ekle', 'Add 3 progress photos'), progress: step(i.photos, 3), value: `${Math.min(i.photos, 3)}/3` },
+    { id: 'habit21', icon: '◎', title: tx('21 Gün Kuralı', '21-Day Rule'), desc: tx('Bir alışkanlığı 21 gün sürdür', 'Keep a habit for 21 days'), progress: step(i.habitBest, 21), value: `${Math.min(i.habitBest, 21)}/21` },
+    { id: 'burn', icon: '♨', title: tx('Kalori Avcısı', 'Calorie Hunter'), desc: tx('Aktivitelerle 5.000 kcal yak', 'Burn 5,000 kcal with activities'), progress: step(i.activityKcal, 5000), value: `${Math.round(Math.min(i.activityKcal, 5000) / 100) / 10}/5k` },
+    { id: 'checkin', icon: '☼', title: tx('Kendini Dinle', 'Self-Aware'), desc: tx('14 gün check-in yap', 'Check in for 14 days'), progress: step(i.checkins, 14), value: `${Math.min(i.checkins, 14)}/14` },
+    { id: 'chef', icon: '✿', title: tx('Şef', 'Chef'), desc: tx('Kendi tarifini oluştur', 'Create your own recipe'), progress: step(i.recipes, 1), value: `${Math.min(i.recipes, 1)}/1` },
     { id: 'architect', icon: '⌂', title: tx('Mimar', 'Architect'), desc: tx('Kendi programını oluştur', 'Create your own program'), progress: step(i.programs, 1), value: `${Math.min(i.programs, 1)}/1` },
   ];
   return list;
