@@ -146,6 +146,8 @@ export interface Settings {
   reminders: ReminderSettings;
   /** Planlanan antrenman günleri (0 = Pazartesi) */
   trainingDays?: number[];
+  /** Günlük adım hedefi */
+  stepGoal?: number;
   theme: 'system' | 'dark' | 'light';
   lang: 'tr' | 'en';
   units: 'metric';
@@ -165,6 +167,8 @@ interface State {
   customFoods: Food[];
   favoriteFoods: string[];
   water: Record<string, number>;
+  /** Günlük adım sayısı (YYYY-MM-DD) */
+  steps: Record<string, number>;
   photos: ProgressPhoto[];
   savedMeals: SavedMeal[];
   fasts: Fast[];
@@ -211,6 +215,8 @@ interface State {
   toggleFavorite: (foodId: string) => void;
 
   addWater: (date: string, ml: number) => void;
+  /** mode 'set' sensörden gelen toplamı yazar, 'add' manuel ekler */
+  setSteps: (date: string, n: number, mode?: 'set' | 'add' | 'max') => void;
   resetAll: () => void;
 }
 
@@ -239,6 +245,7 @@ const initial = {
   customFoods: [] as Food[],
   favoriteFoods: [] as string[],
   water: {} as Record<string, number>,
+  steps: {} as Record<string, number>,
   photos: [] as ProgressPhoto[],
   savedMeals: [] as SavedMeal[],
   fasts: [] as Fast[],
@@ -346,6 +353,12 @@ export const useStore = create<State>()(
         })),
       addPhoto: (p) => set((s) => ({ photos: [...s.photos, { ...p, id: uid() }].sort((a, b) => a.date.localeCompare(b.date)) })),
       deletePhoto: (id) => set((s) => ({ photos: s.photos.filter((x) => x.id !== id) })),
+      setSteps: (date, n, mode = 'set') =>
+        set((s) => {
+          const cur = s.steps[date] ?? 0;
+          const v = mode === 'add' ? cur + n : mode === 'max' ? Math.max(cur, n) : n;
+          return { steps: { ...s.steps, [date]: Math.max(0, Math.round(v)) } };
+        }),
       addWater: (date, ml) => set((s) => ({ water: { ...s.water, [date]: Math.max(0, (s.water[date] ?? 0) + ml) } })),
       resetAll: () => set((s) => ({ ...initial, settings: s.settings })),
     }),

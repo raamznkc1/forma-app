@@ -16,6 +16,7 @@ const DATA_KEYS = [
   'customFoods',
   'favoriteFoods',
   'water',
+  'steps',
   'photos',
   'savedMeals',
   'fasts',
