@@ -36,6 +36,15 @@
           "cameraPermission": "FORMA, besinlerin barkodunu okumak için kameranı kullanır.",
           "recordAudioAndroid": false
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 120,
+          "resizeMode": "contain",
+          "backgroundColor": "#0A0A0B"
+        }
       ]
     ],
     "scheme": "forma",
